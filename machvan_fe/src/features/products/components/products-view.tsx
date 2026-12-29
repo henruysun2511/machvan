@@ -1,0 +1,110 @@
+'use client';
+
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  Pagination,
+} from '@/components/common';
+import { Button } from '@/components/ui';
+import { useProductsFilter } from '../hooks/use-products-filter';
+import { useProductsQuery } from '../queries/use-products-query';
+import type { Product } from '../types/product.types';
+import { ProductDeleteDialog } from './product-delete-dialog';
+import { ProductDetailDialog } from './product-detail-dialog';
+import { ProductFilters } from './product-filters';
+import { ProductFormDialog } from './product-form-dialog';
+import { ProductTable } from './product-table';
+
+export function ProductsView() {
+  const filter = useProductsFilter();
+  const { data, isLoading, isFetching, isError } = useProductsQuery(
+    filter.params,
+  );
+
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
+
+  const openCreate = () => {
+    setEditing(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (product: Product) => {
+    setEditing(product);
+    setFormOpen(true);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Quản lý sản phẩm"
+        description="Danh sách sản phẩm thuộc tài khoản hiện tại"
+        actions={
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Thêm sản phẩm
+          </Button>
+        }
+      />
+
+      <ProductFilters
+        searchInput={filter.searchInput}
+        onSearchChange={filter.setSearchInput}
+        status={filter.status}
+        onStatusChange={filter.setStatus}
+        sortBy={filter.sortBy}
+        onSortByChange={filter.setSortBy}
+      />
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {isLoading ? (
+          <LoadingState message="Đang tải danh sách sản phẩm..." />
+        ) : isError ? (
+          <ErrorState message="Không thể tải danh sách sản phẩm." />
+        ) : !data?.items.length ? (
+          <EmptyState message="Chưa có sản phẩm nào phù hợp." />
+        ) : (
+          <ProductTable
+            items={data.items}
+            onView={setDetailId}
+            onEdit={openEdit}
+            onDelete={setDeleting}
+          />
+        )}
+
+        {data && (
+          <Pagination
+            page={data.page}
+            totalPages={data.total_pages}
+            total={data.total}
+            hasPrevious={data.has_previous}
+            hasNext={data.has_next}
+            isFetching={isFetching}
+            itemLabel="sản phẩm"
+            onPageChange={filter.setPage}
+          />
+        )}
+      </section>
+
+      <ProductDetailDialog
+        productId={detailId}
+        onClose={() => setDetailId(null)}
+      />
+      <ProductFormDialog
+        open={formOpen}
+        product={editing}
+        onClose={() => setFormOpen(false)}
+      />
+      <ProductDeleteDialog
+        product={deleting}
+        onClose={() => setDeleting(null)}
+      />
+    </div>
+  );
+}
