@@ -21,12 +21,12 @@ npm run build
 
 ## Tài liệu
 
-- [Mục lục kỹ thuật](../docs/README.md)
-- [Frontend architecture](../docs/architecture/frontend-architecture.md)
-- [Feature development guide](../docs/guides/frontend-feature-guide.md)
-- [API contract](../docs/standards/api-convention.md)
-- [Configuration](../docs/standards/configuration-convention.md)
-- [Run local](../docs/guides/local-development-guide.md)
-- [Testing](../docs/guides/testing-guide.md)
+- [Mục lục kỹ thuật](../machvan_docs/README.md)
+- [Frontend architecture](../machvan_docs/architecture/frontend-architecture.md)
+- [Feature development guide](../machvan_docs/guides/frontend-feature-guide.md)
+- [API contract](../machvan_docs/standards/api-convention.md)
+- [Configuration](../machvan_docs/standards/configuration-convention.md)
+- [Run local](../machvan_docs/guides/local-development-guide.md)
+- [Testing](../machvan_docs/guides/testing-guide.md)
 
 Feature đọc dữ liệu qua service → apiClient; Query hook quản lý cache; UI dùng pagination nested, error helper và component chung. Product hỗ trợ backend cũ/mới trong giai đoạn chuyển đổi. Đọc AGENTS.md và tài liệu Next.js của phiên bản đã cài trước khi viết code liên quan framework.

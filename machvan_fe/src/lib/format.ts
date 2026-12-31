@@ -3,9 +3,7 @@ export function formatVnd(value: string | number | bigint): string {
     const normalized = typeof value === 'string' ? value.trim() : value;
     if (normalized === '') return '0 ₫';
     const amount =
-      typeof normalized === 'bigint'
-        ? normalized
-        : BigInt(Math.trunc(Number(normalized)));
+      typeof normalized === 'bigint' ? normalized : BigInt(Math.trunc(Number(normalized)));
     return `${amount.toLocaleString('vi-VN')} ₫`;
   } catch {
     return `${value} ₫`;

@@ -6,10 +6,7 @@ import type {
 } from 'react';
 import { cn } from '@/lib/cn';
 
-export function Table({
-  className,
-  ...props
-}: TableHTMLAttributes<HTMLTableElement>) {
+export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return (
     <div className="overflow-x-auto">
       <table className={cn('w-full text-left text-sm', className)} {...props} />
@@ -17,10 +14,7 @@ export function Table({
   );
 }
 
-export function TableHeader({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+export function TableHeader({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
       className={cn(
@@ -32,34 +26,18 @@ export function TableHeader({
   );
 }
 
-export function TableBody({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
-  return (
-    <tbody className={cn('divide-y divide-slate-100', className)} {...props} />
-  );
+export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
+  return <tbody className={cn('divide-y divide-slate-100', className)} {...props} />;
 }
 
-export function TableRow({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableRowElement>) {
-  return (
-    <tr className={cn('hover:bg-slate-50/70', className)} {...props} />
-  );
+export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
+  return <tr className={cn('hover:bg-slate-50/70', className)} {...props} />;
 }
 
-export function TableHead({
-  className,
-  ...props
-}: ThHTMLAttributes<HTMLTableCellElement>) {
+export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
   return <th className={cn('px-4 py-3', className)} {...props} />;
 }
 
-export function TableCell({
-  className,
-  ...props
-}: TdHTMLAttributes<HTMLTableCellElement>) {
+export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
   return <td className={cn('px-4 py-3', className)} {...props} />;
 }

@@ -7,20 +7,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Button, FormField, Input } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
-import { extractErrorMessage } from '@/lib/api-error';
+import { applyFormApiError } from '@/lib/form-error';
 import { loginSchema, type LoginInput } from '../schemas/auth.schema';
-import { authService } from '../services/auth.service';
-import { useAuthStore } from '../store/use-auth-store';
-import { broadcastAuthEvent } from '../utils/auth-channel';
+import { loginSession } from '../utils/refresh-session';
 
 export function LoginForm() {
   const router = useRouter();
-  const setSession = useAuthStore((s) => s.setSession);
   const [submitting, setSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -30,15 +28,11 @@ export function LoginForm() {
   const onSubmit = async (values: LoginInput) => {
     setSubmitting(true);
     try {
-      const data = await authService.login(values);
-      setSession(data.access_token, data.user);
-      broadcastAuthEvent({ type: 'LOGIN' });
+      await loginSession(values);
       toast.success('Đăng nhập thành công');
       router.replace(ROUTES.PRODUCTS);
     } catch (error) {
-      toast.error('Đăng nhập thất bại', {
-        description: extractErrorMessage(error),
-      });
+      applyFormApiError(error, setError, ['email', 'password']);
     } finally {
       setSubmitting(false);
     }
@@ -64,6 +58,11 @@ export function LoginForm() {
         />
       </FormField>
 
+      {errors.root?.message && (
+        <p role="alert" className="text-sm text-red-600">
+          {errors.root.message}
+        </p>
+      )}
       <Button type="submit" disabled={submitting} className="w-full py-2.5">
         {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
       </Button>

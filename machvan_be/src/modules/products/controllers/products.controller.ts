@@ -7,11 +7,22 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  BadRequestException,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiTags, ApiUnauthorizedResponse, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
+import { Permission } from '../../../common/authorization/authorization';
+import { RequirePermissions } from '../../../common/decorators/authorization.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
@@ -27,25 +38,25 @@ import { ProductsService } from '../services/products.service';
 @ApiTags('Products')
 @ApiUnauthorizedResponse({ type: ErrorResponseDto })
 @ApiBadRequestResponse({ type: ErrorResponseDto })
+@ApiForbiddenResponse({ type: ErrorResponseDto })
 @Controller('products')
 export class ProductsController {
   constructor(private readonly products: ProductsService) {}
 
   @Get()
+  @RequirePermissions(Permission.PRODUCT_READ)
   @ResponseMessage('Lấy danh sách sản phẩm thành công')
   @SwaggerDoc({
     summary: 'Danh sách sản phẩm với bộ lọc, sắp xếp và phân trang',
     responseType: ProductListDto,
     bearerAuth: true,
   })
-  async list(
-    @CurrentUser('id') userId: string,
-    @Query() query: ProductQueryDto,
-  ) {
+  async list(@CurrentUser('id') userId: string, @Query() query: ProductQueryDto) {
     return this.products.findAll(userId, query);
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.PRODUCT_READ)
   @ResponseMessage('Lấy sản phẩm thành công')
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   @SwaggerDoc({
@@ -54,13 +65,25 @@ export class ProductsController {
     bearerAuth: true,
   })
   async detail(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param(
+      'id',
+      new ParseUUIDPipe({
+        exceptionFactory: () =>
+          new BadRequestException({
+            code: 'VALIDATION_ERROR',
+            message: 'Dữ liệu đầu vào không hợp lệ',
+            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
+          }),
+      }),
+    )
+    id: string,
     @CurrentUser('id') userId: string,
   ) {
     return this.products.findOne(id, userId);
   }
 
   @Post()
+  @RequirePermissions(Permission.PRODUCT_WRITE)
   @ResponseMessage('Tạo sản phẩm thành công')
   @ApiConflictResponse({ type: ErrorResponseDto })
   @ApiUnprocessableEntityResponse({ type: ErrorResponseDto })
@@ -72,14 +95,12 @@ export class ProductsController {
     status: 201,
     bearerAuth: true,
   })
-  async create(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CreateProductDto,
-  ) {
+  async create(@CurrentUser('id') userId: string, @Body() dto: CreateProductDto) {
     return this.products.create(userId, dto);
   }
 
   @Patch(':id')
+  @RequirePermissions(Permission.PRODUCT_WRITE)
   @ResponseMessage('Cập nhật sản phẩm thành công')
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   @ApiConflictResponse({ type: ErrorResponseDto })
@@ -91,7 +112,18 @@ export class ProductsController {
     bearerAuth: true,
   })
   async update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param(
+      'id',
+      new ParseUUIDPipe({
+        exceptionFactory: () =>
+          new BadRequestException({
+            code: 'VALIDATION_ERROR',
+            message: 'Dữ liệu đầu vào không hợp lệ',
+            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
+          }),
+      }),
+    )
+    id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateProductDto,
   ) {
@@ -99,6 +131,7 @@ export class ProductsController {
   }
 
   @Delete(':id')
+  @RequirePermissions(Permission.PRODUCT_WRITE)
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   @ApiConflictResponse({ type: ErrorResponseDto })
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -110,7 +143,18 @@ export class ProductsController {
     bearerAuth: true,
   })
   remove(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param(
+      'id',
+      new ParseUUIDPipe({
+        exceptionFactory: () =>
+          new BadRequestException({
+            code: 'VALIDATION_ERROR',
+            message: 'Dữ liệu đầu vào không hợp lệ',
+            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
+          }),
+      }),
+    )
+    id: string,
     @CurrentUser('id') userId: string,
     @Query() query: DeleteProductDto,
   ): Promise<void> {

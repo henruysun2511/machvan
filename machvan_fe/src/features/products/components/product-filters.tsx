@@ -33,20 +33,14 @@ export function ProductFilters({
         />
       </div>
 
-      <Select
-        value={status}
-        onChange={(e) => onStatusChange(e.target.value as ProductStatus | '')}
-      >
+      <Select value={status} onChange={(e) => onStatusChange(e.target.value as ProductStatus | '')}>
         <option value="">Tất cả trạng thái</option>
         <option value="draft">Nháp</option>
         <option value="active">Đang bán</option>
         <option value="archived">Lưu trữ</option>
       </Select>
 
-      <Select
-        value={sortBy}
-        onChange={(e) => onSortByChange(e.target.value as ProductSortBy)}
-      >
+      <Select value={sortBy} onChange={(e) => onSortByChange(e.target.value as ProductSortBy)}>
         <option value="created_at">Mới nhất</option>
         <option value="updated_at">Cập nhật gần đây</option>
         <option value="name">Tên (A–Z)</option>

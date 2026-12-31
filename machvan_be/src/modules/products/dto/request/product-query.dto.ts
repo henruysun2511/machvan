@@ -11,10 +11,7 @@ import {
 } from 'class-validator';
 import { BaseQueryDto } from '../../../../common/dto/base-query.dto';
 import { trimString } from '../../../../common/utils/string.util';
-import {
-  ProductSortBy,
-  ProductStatus,
-} from '../../constants/products.constant';
+import { ProductSortBy, ProductStatus } from '../../constants/products.constant';
 
 export class ProductQueryDto extends BaseQueryDto {
   @ApiPropertyOptional({
@@ -41,9 +38,7 @@ export class ProductQueryDto extends BaseQueryDto {
     description: 'Lọc nổi bật: true hoặc false',
   })
   @ValidateIf((_object, value) => value !== undefined)
-  @Transform(({ value }) =>
-    value === 'true' ? true : value === 'false' ? false : value,
-  )
+  @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
   @IsBoolean({ message: 'Cờ nổi bật phải là true hoặc false' })
   is_featured?: boolean;
 
@@ -52,9 +47,7 @@ export class ProductQueryDto extends BaseQueryDto {
     description: 'true: còn hàng; false: hết hàng',
   })
   @ValidateIf((_object, value) => value !== undefined)
-  @Transform(({ value }) =>
-    value === 'true' ? true : value === 'false' ? false : value,
-  )
+  @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
   @IsBoolean({ message: 'Bộ lọc tồn kho phải là true hoặc false' })
   in_stock?: boolean;
 
@@ -93,8 +86,7 @@ export class ProductQueryDto extends BaseQueryDto {
 
   @ApiPropertyOptional({
     example: '2027-01-01T00:00:00+07:00',
-    description:
-      'Thời điểm tạo đến, không bao gồm mốc này; ISO 8601 có múi giờ',
+    description: 'Thời điểm tạo đến, không bao gồm mốc này; ISO 8601 có múi giờ',
   })
   @ValidateIf((_object, value) => value !== undefined)
   @IsISO8601({ strict: true }, { message: 'Thời điểm kết thúc không hợp lệ' })

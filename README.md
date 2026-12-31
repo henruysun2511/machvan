@@ -31,8 +31,7 @@ MACHVAN/
 ├── machvan_be/     # Backend API (NestJS 10, TypeScript strict, TypeORM, PostgreSQL 17)
 ├── machvan_fe/     # Frontend Web App (Next.js 16 App Router, React 19, Tailwind CSS v4, TanStack Query v5)
 ├── machvan_ai/     # Dịch vụ AI / OCR / IDP (chưa triển khai mã nguồn)
-├── machvan_docs/   # Bộ tài liệu đặc tả nghiệp vụ và hướng dẫn trước refactor
-├── docs/           # Quy chuẩn kỹ thuật hiện hành (backend/frontend/config)
+├── machvan_docs/   # Quy chuẩn kỹ thuật và tài liệu hướng dẫn
 └── README.md       # Tài liệu tổng quan dự án
 ```
 
@@ -61,7 +60,7 @@ npm ci
 npm run setup:local          # Tạo .env mặc định (chỉ khi chưa có)
 docker compose up -d --wait  # Khởi động PostgreSQL local
 npm run migration:run        # Chạy migration tạo bảng
-npm run dev                  # Chạy API tại http://localhost:3000 (Swagger: /api/docs)
+npm run dev                  # Chạy API tại http://localhost:3001 (Swagger: /api/docs)
 ```
 
 Tạo tài khoản hoặc token test nhanh:
@@ -76,13 +75,13 @@ npm run --silent dev:token
 ```bash
 cd machvan_fe
 npm ci
-npm run dev                  # Chạy Web App tại http://localhost:5173
+npm run dev                  # Chạy Web App tại http://localhost:3000
 ```
 
 Biến môi trường mặc định trong `machvan_fe/.env.local`:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
+NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 ```
 
 ### Kiểm tra chất lượng
@@ -100,7 +99,7 @@ npm run typecheck && npm test && npm run build
 
 ## 4. Tài liệu tham chiếu
 
-**[Bộ tài liệu kỹ thuật hiện hành — docs/README.md](docs/README.md)**. Đội phát triển dùng bộ quy chuẩn này khi viết module/feature mới; tài liệu Word hướng dẫn cũ trong machvan_docs được giữ để tham khảo. Ưu tiên quy chuẩn response, pagination và config tại docs khi khác nội dung trước refactor.
+**[Bộ tài liệu kỹ thuật hiện hành — machvan_docs/README.md](machvan_docs/README.md)**. Đội phát triển dùng bộ quy chuẩn này khi viết module/feature mới; tài liệu Word hướng dẫn cũ trong machvan_docs được giữ để tham khảo. Ưu tiên quy chuẩn response, pagination và config tại machvan_docs khi khác nội dung trước refactor.
 
 ### Đặc tả nghiệp vụ và tài liệu trước refactor
 
@@ -110,6 +109,6 @@ npm run typecheck && npm test && npm run build
 | [FDD_Phan_ra_chuc_nang_4_giai_doan.docx](machvan_docs/FDD_Phan_ra_chuc_nang_4_giai_doan.docx) | Tài liệu phân rã chức năng 4 giai đoạn (FDD v3.3) — 1.574 mục phân rã |
 | [Dac_ta_30_quy_trinh_nghiep_vu_BPMN.docx](machvan_docs/Dac_ta_30_quy_trinh_nghiep_vu_BPMN.docx) | Đặc tả 30 quy trình nghiệp vụ BPMN v2.0 & 18 quy trình con SP01–SP18 |
 | [Huong-dan-trien-khai-module-machvan_be.docx](machvan_docs/Huong-dan-trien-khai-module-machvan_be.docx) | Hướng dẫn triển khai lập trình module Backend (`machvan_be`) |
-| [huong-dan-trien-khai-feature-frontend.md](machvan_docs/huong-dan-trien-khai-feature-frontend.md) | Hướng dẫn triển khai lập trình feature Frontend (`machvan_fe`) |
+| [Huong-dan-trien-khai-feature-machvan_fe.docx](machvan_docs/Huong-dan-trien-khai-feature-machvan_fe.docx) | Hướng dẫn triển khai lập trình feature Frontend (`machvan_fe`) |
 | [machvan_be/README.md](machvan_be/README.md) | Hướng dẫn Backend |
 | [machvan_fe/README.md](machvan_fe/README.md) | Hướng dẫn Frontend |

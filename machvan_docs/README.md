@@ -30,10 +30,17 @@
 | [Local Development Guide](guides/local-development-guide.md) | Cài đặt, cấu hình, chạy, kiểm tra |
 | [API Migration Guide](guides/api-migration-guide.md) | Tương thích API cũ/mới và rollback |
 
+## Shared core sau refactor
+
+- [Authentication flow](architecture/authentication-flow.md)
+- [Authorization và audit](standards/authorization-audit.md)
+- [Frontend session, errors, UI](standards/frontend-shared-core.md)
+- [Triển khai và kiểm thử hồi quy](guides/shared-core-migration.md)
+
 ## Nguồn tham chiếu và phạm vi
 
 - [Backend README](../machvan_be/README.md), [Frontend README](../machvan_fe/README.md).
-- Tài liệu đặc tả nghiệp vụ nằm tại [machvan_docs](../machvan_docs/); SRS, FDD, BPMN vẫn xác định nghiệp vụ và tiêu chí nghiệm thu, không bị thay thế bởi tài liệu này.
-- Các hướng dẫn Word cũ trong `machvan_docs/` là tài liệu tham khảo trước refactor. Ưu tiên các quy chuẩn Markdown tại đây khi có khác biệt về response, phân trang, config và kiến trúc. Bản hướng dẫn frontend Markdown cũ đã được cập nhật phần gọi API.
-- Hiện đã có Auth, Users (nội bộ), Products mẫu, Health. Vai trò/quyền chi tiết, Audit Log, OCR, Kafka, Redis, Elasticsearch, MinIO và các phân hệ nghiệp vụ lưu trữ chưa được triển khai trong nền tảng này.
+- SRS, FDD, BPMN trong tài liệu dự án vẫn xác định nghiệp vụ và tiêu chí nghiệm thu; không bị thay thế bởi quy chuẩn kỹ thuật này.
+- Các hướng dẫn Word cũ trong `machvan_docs/` là tài liệu tham khảo trước refactor. Ưu tiên các quy chuẩn Markdown tại đây khi có khác biệt về response, phân trang, config và kiến trúc. Ưu tiên [Frontend Feature Guide](guides/frontend-feature-guide.md) khi kết nối API.
+- Hiện đã có Auth, Users (nội bộ), Products mẫu, Health. Đã có nền tảng 5 vai trò, guard kiểm tra quyền, audit log ghi giao dịch CRUD mẫu. Quyền chi tiết theo phân hệ, giao diện quản trị quyền/audit và OCR, Kafka, Redis, Elasticsearch, MinIO vẫn triển khai theo nghiệp vụ.
 - Khi đổi contract hoặc cấu hình, cập nhật cả code, test, Swagger và tài liệu tương ứng trong cùng pull request.

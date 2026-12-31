@@ -1,5 +1,9 @@
 import { apiClient } from '@/lib/api-client';
-import { normalizePagination, type ApiSuccessPayload, type LegacyPaginatedResponse } from '@/types/api.types';
+import {
+  normalizePagination,
+  type ApiSuccessPayload,
+  type LegacyPaginatedResponse,
+} from '@/types/api.types';
 import type {
   CreateProductInput,
   Product,
@@ -11,30 +15,22 @@ import type {
 const PRODUCTS_BASE_URL = '/products';
 
 export const productService = {
-  async list(
-    params: ProductQueryParams,
-    signal?: AbortSignal,
-  ): Promise<ProductListResponse> {
-    const res = await apiClient.get<ApiSuccessPayload<ProductListResponse | LegacyPaginatedResponse<Product>>>(
-      PRODUCTS_BASE_URL,
-      { params, signal },
-    );
+  async list(params: ProductQueryParams, signal?: AbortSignal): Promise<ProductListResponse> {
+    const res = await apiClient.get<
+      ApiSuccessPayload<ProductListResponse | LegacyPaginatedResponse<Product>>
+    >(PRODUCTS_BASE_URL, { params, signal });
     return normalizePagination(res.data.data);
   },
 
   async getById(id: string, signal?: AbortSignal): Promise<Product> {
-    const res = await apiClient.get<ApiSuccessPayload<Product>>(
-      `${PRODUCTS_BASE_URL}/${id}`,
-      { signal },
-    );
+    const res = await apiClient.get<ApiSuccessPayload<Product>>(`${PRODUCTS_BASE_URL}/${id}`, {
+      signal,
+    });
     return res.data.data;
   },
 
   async create(input: CreateProductInput): Promise<Product> {
-    const res = await apiClient.post<ApiSuccessPayload<Product>>(
-      PRODUCTS_BASE_URL,
-      input,
-    );
+    const res = await apiClient.post<ApiSuccessPayload<Product>>(PRODUCTS_BASE_URL, input);
     return res.data.data;
   },
 

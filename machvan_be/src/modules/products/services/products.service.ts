@@ -1,20 +1,20 @@
-import { Injectable } from "@nestjs/common";
-import { ProductRepository } from "../repositories/product.repository";
-import { ProductMapper } from "../mapper/product.mapper";
-import { CreateProductDto } from "../dto/request/create-product.dto";
-import { UpdateProductDto } from "../dto/request/update-product.dto";
-import { ProductQueryDto } from "../dto/request/product-query.dto";
-import { ProductResponseDto } from "../dto/response/product-response.dto";
-import { ProductListDto } from "../dto/response/product-list.dto";
-import { Product } from "../entities/product.entity";
-import { ProductStatus } from "../constants/products.constant";
+import { Injectable } from '@nestjs/common';
+import { ProductRepository } from '../repositories/product.repository';
+import { ProductMapper } from '../mapper/product.mapper';
+import { CreateProductDto } from '../dto/request/create-product.dto';
+import { UpdateProductDto } from '../dto/request/update-product.dto';
+import { ProductQueryDto } from '../dto/request/product-query.dto';
+import { ProductResponseDto } from '../dto/response/product-response.dto';
+import { ProductListDto } from '../dto/response/product-list.dto';
+import { Product } from '../entities/product.entity';
+import { ProductStatus } from '../constants/products.constant';
 import {
   EmptyProductUpdateException,
   InvalidProductFilterException,
   ProductNotFoundException,
   ProductSkuAlreadyExistsException,
   ProductVersionConflictException,
-} from "../exceptions/product.exception";
+} from '../exceptions/product.exception';
 
 @Injectable()
 export class ProductsService {
@@ -23,10 +23,7 @@ export class ProductsService {
     private readonly mapper: ProductMapper,
   ) {}
 
-  async findAll(
-    userId: string,
-    query: ProductQueryDto,
-  ): Promise<ProductListDto> {
+  async findAll(userId: string, query: ProductQueryDto): Promise<ProductListDto> {
     this.validateFilters(query);
     const [items, total] = await this.products.findList(userId, query);
     return this.mapper.toList(items, total, query.page, query.page_size);
@@ -39,8 +36,8 @@ export class ProductsService {
       BigInt(query.price_min) > BigInt(query.price_max)
     ) {
       throw new InvalidProductFilterException(
-        "price_max",
-        "Giá lớn nhất phải lớn hơn hoặc bằng giá nhỏ nhất",
+        'price_max',
+        'Giá lớn nhất phải lớn hơn hoặc bằng giá nhỏ nhất',
       );
     }
     if (
@@ -49,8 +46,8 @@ export class ProductsService {
       Date.parse(query.created_from) >= Date.parse(query.created_to)
     ) {
       throw new InvalidProductFilterException(
-        "created_to",
-        "Thời điểm kết thúc phải sau thời điểm bắt đầu",
+        'created_to',
+        'Thời điểm kết thúc phải sau thời điểm bắt đầu',
       );
     }
   }
@@ -65,10 +62,7 @@ export class ProductsService {
     return this.mapper.toResponse(await this.requireProduct(id, userId));
   }
 
-  async create(
-    userId: string,
-    dto: CreateProductDto,
-  ): Promise<ProductResponseDto> {
+  async create(userId: string, dto: CreateProductDto): Promise<ProductResponseDto> {
     if (await this.products.findBySku(dto.sku, userId))
       throw new ProductSkuAlreadyExistsException();
     // Explicit mapping prevents ownership, IDs or row_version from being mass assigned.
@@ -86,11 +80,7 @@ export class ProductsService {
     return this.mapper.toResponse(await this.products.save(product));
   }
 
-  async update(
-    id: string,
-    userId: string,
-    dto: UpdateProductDto,
-  ): Promise<ProductResponseDto> {
+  async update(id: string, userId: string, dto: UpdateProductDto): Promise<ProductResponseDto> {
     const changes: Partial<Product> = {};
     if (dto.sku !== undefined) changes.sku = dto.sku;
     if (dto.name !== undefined) changes.name = dto.name;
@@ -103,27 +93,19 @@ export class ProductsService {
     if (!Object.keys(changes).length) throw new EmptyProductUpdateException();
 
     const current = await this.requireProduct(id, userId);
-    if (current.row_version !== dto.row_version)
-      throw new ProductVersionConflictException();
+    if (current.row_version !== dto.row_version) throw new ProductVersionConflictException();
     if (dto.sku !== undefined && dto.sku !== current.sku) {
       const duplicate = await this.products.findBySku(dto.sku, userId);
-      if (duplicate && duplicate.id !== id)
-        throw new ProductSkuAlreadyExistsException();
+      if (duplicate && duplicate.id !== id) throw new ProductSkuAlreadyExistsException();
     }
-    const updated = await this.products.update(
-      id,
-      userId,
-      dto.row_version,
-      changes,
-    );
+    const updated = await this.products.update(id, userId, dto.row_version, changes);
     if (!updated) throw new ProductVersionConflictException();
     return this.mapper.toResponse(updated);
   }
 
   async remove(id: string, userId: string, version: number): Promise<void> {
     const current = await this.requireProduct(id, userId);
-    if (current.row_version !== version)
-      throw new ProductVersionConflictException();
+    if (current.row_version !== version) throw new ProductVersionConflictException();
     if (!(await this.products.softDelete(id, userId, version)))
       throw new ProductVersionConflictException();
   }

@@ -9,7 +9,27 @@ import {
 import { Response } from 'express';
 
 import { errorResponse, type ErrorPayload } from '../errors/error-response.factory';
+import { requestId } from '../middleware/request-id.middleware';
 import { ErrorCode, httpErrorCode } from '../constants/error-code.constant';
+
+function defaultMessage(status: number): string {
+  switch (status) {
+    case 400:
+      return 'Dữ liệu yêu cầu không hợp lệ';
+    case 401:
+      return 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn';
+    case 403:
+      return 'Bạn không có quyền thực hiện thao tác';
+    case 404:
+      return 'Không tìm thấy tài nguyên';
+    case 409:
+      return 'Dữ liệu có xung đột';
+    case 429:
+      return 'Quá nhiều yêu cầu, vui lòng thử lại sau';
+    default:
+      return 'Lỗi yêu cầu';
+  }
+}
 
 /**
  * HttpExceptionFilter — Chuẩn hóa lỗi trả về: { code, message, field_errors?, details? }.
@@ -21,7 +41,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    if (response.headersSent) return;
+    if (response.headersSent) {
+      if (!response.writableEnded) response.destroy();
+      return;
+    }
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let body: ErrorPayload;
@@ -55,18 +78,23 @@ export class HttpExceptionFilter implements ExceptionFilter {
                 ? rawRes.error.toUpperCase().replace(/\s+/g, '_')
                 : httpErrorCode(statusCode),
             message:
-              typeof rawMessage === 'string' ? rawMessage : 'Lỗi yêu cầu',
+              typeof rawMessage === 'string' && /[^\x00-\x7F]/.test(rawMessage)
+                ? rawMessage
+                : defaultMessage(statusCode),
           };
         }
       } else {
         body = {
           code: httpErrorCode(statusCode),
-          message: typeof exRes === 'string' ? exRes : 'Lỗi yêu cầu',
+          message:
+            typeof exRes === 'string' && /[^\x00-\x7F]/.test(exRes)
+              ? exRes
+              : defaultMessage(statusCode),
         };
       }
     } else {
       this.logger.error(
-        `Unhandled exception type: ${exception instanceof Error ? exception.constructor.name : typeof exception}`,
+        `request_id=${requestId(response)} Unhandled exception type: ${exception instanceof Error ? exception.constructor.name : typeof exception}`,
       );
       body = {
         code: ErrorCode.INTERNAL,
@@ -75,7 +103,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     if (statusCode >= 500) {
-      body = { code: statusCode === 503 ? ErrorCode.UNAVAILABLE : ErrorCode.INTERNAL, message: 'Lỗi hệ thống, vui lòng thử lại sau' };
+      body = {
+        code: statusCode === 503 ? ErrorCode.UNAVAILABLE : ErrorCode.INTERNAL,
+        message: 'Lỗi hệ thống, vui lòng thử lại sau',
+      };
     }
     response.status(statusCode).json(errorResponse(response, statusCode, body));
   }

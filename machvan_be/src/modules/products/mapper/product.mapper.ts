@@ -23,14 +23,12 @@ export class ProductMapper {
     };
   }
 
-  toList(
-    products: Product[],
-    total: number,
-    page: number,
-    pageSize: number,
-  ): ProductListDto {
+  toList(products: Product[], total: number, page: number, pageSize: number): ProductListDto {
     const result = PaginatedResponse.of(
-      products.map((product) => this.toResponse(product)), total, page, pageSize,
+      products.map((product) => this.toResponse(product)),
+      total,
+      page,
+      pageSize,
     );
     return { ...result, ...result.pagination };
   }

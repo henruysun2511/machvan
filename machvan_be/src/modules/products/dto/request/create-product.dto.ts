@@ -18,16 +18,12 @@ import { ProductStatus } from '../../constants/products.constant';
 export class CreateProductDto {
   @ApiProperty({
     example: 'PEN-001',
-    description:
-      'SKU duy nhất trong các sản phẩm chưa xóa của tài khoản; chuẩn hóa chữ hoa',
+    description: 'SKU duy nhất trong các sản phẩm chưa xóa của tài khoản; chuẩn hóa chữ hoa',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toUpperCase() : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
   @IsString({ message: 'SKU phải là chuỗi' })
   @Matches(/^[A-Z0-9][A-Z0-9_-]{0,63}$/, {
-    message:
-      'SKU dài 1–64 ký tự, chỉ gồm chữ không dấu, số, dấu gạch ngang hoặc gạch dưới',
+    message: 'SKU dài 1–64 ký tự, chỉ gồm chữ không dấu, số, dấu gạch ngang hoặc gạch dưới',
   })
   sku!: string;
 
@@ -66,14 +62,12 @@ export class CreateProductDto {
 
   @ApiProperty({
     example: '15000',
-    description:
-      'Giá VND nguyên đồng, truyền chuỗi số không âm tối đa 15 chữ số',
+    description: 'Giá VND nguyên đồng, truyền chuỗi số không âm tối đa 15 chữ số',
     type: String,
   })
   @IsString({ message: 'Giá VND phải là chuỗi số nguyên' })
   @Matches(/^(0|[1-9]\d{0,14})$/, {
-    message:
-      'Giá VND phải là số nguyên không âm, tối đa 15 chữ số, không có số 0 thừa ở đầu',
+    message: 'Giá VND phải là số nguyên không âm, tối đa 15 chữ số, không có số 0 thừa ở đầu',
   })
   price_vnd!: string;
 

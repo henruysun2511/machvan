@@ -13,6 +13,10 @@ export class AuthOriginGuard implements CanActivate {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return true;
     const origin = req.get('origin');
     if (origin ? this.allowed.has(origin) : req.get('sec-fetch-site') !== 'cross-site') return true;
-    throw new AppError({ statusCode: HttpStatus.FORBIDDEN, code: AUTH_ERROR.invalidOrigin, message: 'Nguồn yêu cầu không hợp lệ' });
+    throw new AppError({
+      statusCode: HttpStatus.FORBIDDEN,
+      code: AUTH_ERROR.invalidOrigin,
+      message: 'Nguồn yêu cầu không hợp lệ',
+    });
   }
 }

@@ -11,7 +11,7 @@
 | Swagger | /docs | /api/docs; giữ /docs |
 | Env | đọc rải rác ở bootstrap/main/options | config chuyên biệt; tên biến không đổi |
 
-URL /api/v1, cookie path /api/v1/auth, status, data DTO, mã lỗi Product/Auth, row_version, soft delete và DELETE/logout 204 giữ nguyên. Không đổi DB schema.
+URL /api/v1, cookie path /api/v1/auth, status, data DTO, mã lỗi Product/Auth, row_version, soft delete và DELETE/logout 204 giữ nguyên. Đợt response migration ban đầu không đổi DB schema; đợt shared core sau đó có migration role/audit, xem [hướng dẫn](shared-core-migration.md).
 
 ## Chuyển đổi frontend
 

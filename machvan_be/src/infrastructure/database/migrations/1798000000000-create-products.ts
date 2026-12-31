@@ -25,8 +25,12 @@ export class CreateProducts1798000000000 implements MigrationInterface {
         CONSTRAINT ck_products_name CHECK (length(btrim(name)) > 0)
       )
     `);
-    await runner.query('CREATE UNIQUE INDEX uq_products_user_sku ON products (user_id, sku) WHERE deleted_at IS NULL');
-    await runner.query('CREATE INDEX idx_products_user_created ON products (user_id, created_at, id) WHERE deleted_at IS NULL');
+    await runner.query(
+      'CREATE UNIQUE INDEX uq_products_user_sku ON products (user_id, sku) WHERE deleted_at IS NULL',
+    );
+    await runner.query(
+      'CREATE INDEX idx_products_user_created ON products (user_id, created_at, id) WHERE deleted_at IS NULL',
+    );
   }
 
   async down(runner: QueryRunner): Promise<void> {

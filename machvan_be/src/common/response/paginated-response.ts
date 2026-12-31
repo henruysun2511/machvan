@@ -12,7 +12,14 @@ export class PaginatedResponse<T> {
     const total_pages = Math.ceil(total / page_size);
     return Object.assign(new PaginatedResponse<T>(), {
       items,
-      pagination: { page, page_size, total, total_pages, has_next: page < total_pages, has_previous: page > 1 && total > 0 },
+      pagination: {
+        page,
+        page_size,
+        total,
+        total_pages,
+        has_next: page < total_pages,
+        has_previous: page > 1 && total > 0,
+      },
     });
   }
 }

@@ -15,7 +15,12 @@ export class JwtAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE, [context.getHandler(), context.getClass()])) {
+    if (
+      this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
       return true;
     }
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -28,13 +33,16 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
     }
     if (
-      typeof claims.sub !== 'string' || !isUUID(claims.sub) ||
-      typeof claims.sid !== 'string' || !isUUID(claims.sid) ||
+      typeof claims.sub !== 'string' ||
+      !isUUID(claims.sub) ||
+      typeof claims.sid !== 'string' ||
+      !isUUID(claims.sid) ||
       typeof claims.exp !== 'number'
-    ) throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
+    )
+      throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
 
     // Database failures must propagate to the exception filter, not become 401.
-    if (!await this.auth.isSessionActive(claims.sid, claims.sub)) {
+    if (!(await this.auth.isSessionActive(claims.sid, claims.sub))) {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
     }
     request.user = { id: claims.sub, session_id: claims.sid };

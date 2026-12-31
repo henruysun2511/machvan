@@ -13,6 +13,7 @@ export function requiredEnv(name: string): string {
 
 export function integerEnv(name: string, fallback: number, min: number, max: number): number {
   const value = Number(readEnv(name, String(fallback)));
-  if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(`Invalid ${name}`);
+  if (!Number.isSafeInteger(value) || value < min || value > max)
+    throw new Error(`Invalid ${name}`);
   return value;
 }

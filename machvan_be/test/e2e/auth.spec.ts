@@ -22,7 +22,11 @@ describe('Auth HTTP API with PostgreSQL', () => {
 
   beforeAll(async () => {
     const url = new URL(testDatabaseConfig().url);
-    admin = await new DataSource({ type: 'postgres', url: url.href, installExtensions: false }).initialize();
+    admin = await new DataSource({
+      type: 'postgres',
+      url: url.href,
+      installExtensions: false,
+    }).initialize();
     await admin.query(`CREATE SCHEMA "${schema}"`);
     url.searchParams.set('options', '-c search_path=' + schema);
     process.env.DATABASE_URL = url.href;
@@ -68,7 +72,7 @@ describe('Auth HTTP API with PostgreSQL', () => {
       user: { email },
     });
     const loginCookies = loginRes.headers['set-cookie'] as unknown as string[];
-    const firstCookie = loginCookies?.find(c => c.startsWith(`${REFRESH_COOKIE}=`));
+    const firstCookie = loginCookies?.find((c) => c.startsWith(`${REFRESH_COOKIE}=`));
     expect(firstCookie).toContain('HttpOnly');
 
     const access1 = loginRes.body.data.access_token as string;
@@ -86,6 +90,27 @@ describe('Auth HTTP API with PostgreSQL', () => {
     // Revoked session's access token and refresh cookie must both be rejected
     await api().get('/api/v1/products').set('Authorization', `Bearer ${access2}`).expect(401);
     await agent.post(`${base}/refresh`).expect(401);
+  });
+
+  it('revokes cookie-only logout even without an access token and is idempotent', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const login = await agent.post(`${base}/login`).send({ email, password }).expect(200);
+    const cookie = (login.headers['set-cookie'] as unknown as string[])[0];
+    await agent.post(`${base}/logout`).expect(204);
+    await api().post(`${base}/refresh`).set('Cookie', cookie).expect(401);
+    await api()
+      .get('/api/v1/products')
+      .set('Authorization', `Bearer ${login.body.data.access_token}`)
+      .expect(401);
+    await agent.post(`${base}/logout`).expect(204);
+  });
+
+  it('blocks cross-origin cookie logout without revoking session', async () => {
+    const agent = request.agent(app.getHttpServer());
+    await agent.post(`${base}/login`).send({ email, password }).expect(200);
+    await agent.post(`${base}/logout`).set('Origin', 'https://evil.example.com').expect(403);
+    await agent.post(`${base}/refresh`).expect(200);
+    await agent.post(`${base}/logout`).expect(204);
   });
 
   it('blocks disallowed origins via AuthOriginGuard', async () => {

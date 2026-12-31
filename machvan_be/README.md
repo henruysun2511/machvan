@@ -22,7 +22,7 @@ npm run migration:run
 npm run dev
 ```
 
-Nếu Compose được cài dưới dạng lệnh độc lập, dùng `docker-compose up -d --wait`. Với PostgreSQL đã có sẵn, trỏ `DATABASE_URL` trong `.env` tới database riêng của dự án rồi chạy hai lệnh npm phía trên. API mặc định nghe cổng 3000. Swagger UI ở `http://localhost:3000/api/docs` và OpenAPI JSON ở `/api/docs-json`; các đường dẫn `/docs` và `/docs-json` vẫn tương thích.
+Nếu Compose được cài dưới dạng lệnh độc lập, dùng `docker-compose up -d --wait`. Với PostgreSQL đã có sẵn, trỏ `DATABASE_URL` trong `.env` tới database riêng của dự án rồi chạy hai lệnh npm phía trên. API mặc định nghe cổng 3001. Swagger UI ở `http://localhost:3001/api/docs` và OpenAPI JSON ở `/api/docs-json`; các đường dẫn `/docs` và `/docs-json` vẫn tương thích.
 
 Để thử API, sinh token local có thời hạn một giờ bằng lệnh dưới đây. Dùng cùng UUID cho các lần thử của cùng tài khoản. Dán token vào **Authorize** trên Swagger UI.
 
@@ -34,7 +34,7 @@ npm run --silent dev:token -- <user-uuid>
 
 Các phản hồi 200 và 201 có dạng `{ success, statusCode, message, data, timestamp, request_id }`. Client đã dùng phiên bản trả DTO trực tiếp cần đổi `body.id` thành `body.data.id`, và `body.items` thành `body.data.items` cho danh sách. Khi DELETE thành công, HTTP 204 có body rỗng.
 
-Khi request thất bại, client đọc `body.code` và `body.message`; response lỗi có `success: false`, `statusCode`, `data: null`, timestamp và request_id. Metadata phân trang nằm trong `data.pagination`; Product vẫn trả aliases cũ trong giai đoạn chuyển đổi. Xem [API convention](../docs/standards/api-convention.md). Lỗi validation có thêm `body.field_errors` theo tên trường. Controller dùng `@CurrentUser('id')` để lấy chủ sở hữu từ JWT và `@SwaggerDoc` để khai báo DTO bên trong `data`.
+Khi request thất bại, client đọc `body.code` và `body.message`; response lỗi có `success: false`, `statusCode`, `data: null`, timestamp và request_id. Metadata phân trang nằm trong `data.pagination`; Product vẫn trả aliases cũ trong giai đoạn chuyển đổi. Xem [API convention](../machvan_docs/standards/api-convention.md). Lỗi validation có thêm `body.field_errors` theo tên trường. Controller dùng `@CurrentUser('id')` để lấy chủ sở hữu từ JWT và `@SwaggerDoc` để khai báo DTO bên trong `data`.
 
 | Method | Đường dẫn | Kết quả |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Request thiếu token hoặc token không hợp lệ nhận 401. Sản phẩm c�
 
 ## Cấu hình tập trung
 
-Mọi biến môi trường được đọc tại src/config/env.ts; app.config, auth.config, jwt.config, database.config và test.config cung cấp cấu hình chuyên biệt. Bootstrap chạy validation.schema.ts trước tạo app. Không đọc process.env trong feature, main, bootstrap, repository hoặc script. Xem [Configuration Convention](../docs/standards/configuration-convention.md). Backend và migration CLI cùng sử dụng databaseConfig qua databaseOptions.
+Mọi biến môi trường được đọc tại src/config/env.ts; app.config, auth.config, jwt.config, database.config và test.config cung cấp cấu hình chuyên biệt. Bootstrap chạy validation.schema.ts trước tạo app. Không đọc process.env trong feature, main, bootstrap, repository hoặc script. Xem [Configuration Convention](../machvan_docs/standards/configuration-convention.md). Backend và migration CLI cùng sử dụng databaseConfig qua databaseOptions.
 
 ## Tổ chức hạ tầng
 
@@ -98,9 +98,9 @@ npm start
 
 ## Tài liệu kỹ thuật hiện hành
 
-- [Mục lục docs](../docs/README.md)
-- [Backend architecture](../docs/architecture/backend-architecture.md)
-- [Module development guide](../docs/guides/backend-module-guide.md)
-- [Database convention](../docs/standards/database-convention.md)
-- [Security convention](../docs/standards/security-convention.md)
-- [Testing guide](../docs/guides/testing-guide.md)
+- [Mục lục docs](../machvan_docs/README.md)
+- [Backend architecture](../machvan_docs/architecture/backend-architecture.md)
+- [Module development guide](../machvan_docs/guides/backend-module-guide.md)
+- [Database convention](../machvan_docs/standards/database-convention.md)
+- [Security convention](../machvan_docs/standards/security-convention.md)
+- [Testing guide](../machvan_docs/guides/testing-guide.md)

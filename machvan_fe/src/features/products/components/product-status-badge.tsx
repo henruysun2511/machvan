@@ -1,10 +1,7 @@
 import { cn } from '@/lib/cn';
 import type { ProductStatus } from '../types/product.types';
 
-const STATUS_CONFIG: Record<
-  ProductStatus,
-  { label: string; className: string }
-> = {
+const STATUS_CONFIG: Record<ProductStatus, { label: string; className: string }> = {
   draft: {
     label: 'Nháp',
     className: 'bg-slate-100 text-slate-700 border-slate-200',

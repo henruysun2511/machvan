@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ValidationError,
-  ValidationPipe,
-} from '@nestjs/common';
+import { BadRequestException, ValidationError, ValidationPipe } from '@nestjs/common';
 
 const ENGLISH_CONSTRAINT_FALLBACKS: Record<string, string> = {
   whitelistValidation: 'Dữ liệu chứa trường không được phép',
@@ -31,9 +27,7 @@ function formatValidationErrors(
 ): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   for (const error of errors) {
-    const field = parentPath
-      ? `${parentPath}.${error.property}`
-      : error.property;
+    const field = parentPath ? `${parentPath}.${error.property}` : error.property;
     if (error.constraints) {
       result[field] = Object.entries(error.constraints).map(([key, msg]) =>
         toVietnameseConstraint(key, msg),

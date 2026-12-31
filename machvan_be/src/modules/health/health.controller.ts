@@ -17,13 +17,18 @@ export class HealthController {
 
   @Get('live')
   @SwaggerDoc({ summary: 'Kiểm tra tiến trình', responseType: HealthDto })
-  live(): HealthDto { return { status: 'ok' }; }
+  live(): HealthDto {
+    return { status: 'ok' };
+  }
 
   @Get('ready')
   @SwaggerDoc({ summary: 'Kiểm tra kết nối cơ sở dữ liệu', responseType: HealthDto, errors: [503] })
   async ready(): Promise<HealthDto> {
-    try { await this.database.query('SELECT 1'); }
-    catch { throw new ServiceUnavailableException(); }
+    try {
+      await this.database.query('SELECT 1');
+    } catch {
+      throw new ServiceUnavailableException();
+    }
     return { status: 'ok' };
   }
 }

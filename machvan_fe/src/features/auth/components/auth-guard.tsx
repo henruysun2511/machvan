@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
@@ -10,6 +10,7 @@ import { initSession } from '../utils/refresh-session';
 export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
+  const revision = useAuthStore((s) => s.revision);
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -36,5 +37,5 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return <Fragment key={revision}>{children}</Fragment>;
 }

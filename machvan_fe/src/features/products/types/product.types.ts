@@ -1,18 +1,8 @@
-import type {
-  PaginatedResponse,
-  PaginationParams,
-  SortOrder,
-} from '@/types/api.types';
+import type { PaginatedResponse, PaginationParams, SortOrder } from '@/types/api.types';
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
 
-export type ProductSortBy =
-  | 'created_at'
-  | 'updated_at'
-  | 'name'
-  | 'sku'
-  | 'price_vnd'
-  | 'stock';
+export type ProductSortBy = 'created_at' | 'updated_at' | 'name' | 'sku' | 'price_vnd' | 'stock';
 
 export interface Product {
   id: string;

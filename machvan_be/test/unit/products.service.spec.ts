@@ -31,10 +31,7 @@ describe('ProductsService', () => {
     update: jest.fn(),
     softDelete: jest.fn(),
   };
-  const service = new ProductsService(
-    repo as unknown as ProductRepository,
-    new ProductMapper(),
-  );
+  const service = new ProductsService(repo as unknown as ProductRepository, new ProductMapper());
   beforeEach(() => {
     jest.resetAllMocks();
     repo.findById.mockResolvedValue(product());
@@ -94,9 +91,7 @@ describe('ProductsService', () => {
   });
 
   it('takes ownership from the session and uses explicit create defaults', async () => {
-    repo.create.mockImplementation((data: Partial<Product>) =>
-      Object.assign(new Product(), data),
-    );
+    repo.create.mockImplementation((data: Partial<Product>) => Object.assign(new Product(), data));
     repo.save.mockImplementation(async (data: Product) => ({
       ...data,
       id: 'new-id',
@@ -159,9 +154,9 @@ describe('ProductsService', () => {
   });
 
   it('rejects a PATCH containing only row_version', async () => {
-    await expect(
-      service.update('product-id', owner, { row_version: 1 }),
-    ).rejects.toMatchObject({ code: 'PRODUCT_EMPTY_UPDATE' });
+    await expect(service.update('product-id', owner, { row_version: 1 })).rejects.toMatchObject({
+      code: 'PRODUCT_EMPTY_UPDATE',
+    });
     expect(repo.update).not.toHaveBeenCalled();
   });
 

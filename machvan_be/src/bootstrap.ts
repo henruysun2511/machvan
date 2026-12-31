@@ -17,10 +17,14 @@ import { createValidationPipe } from './common/pipes/validation.pipe';
 export async function createApp() {
   validateEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.set('trust proxy', 1);
+  app.set('trust proxy', appConfig().trustProxy);
   app.use(requestIdMiddleware);
   app.use(cookieParser());
-  app.enableCors({ origin: authConfig().origins, credentials: true, exposedHeaders: ['X-Request-ID'] });
+  app.enableCors({
+    origin: authConfig().origins,
+    credentials: true,
+    exposedHeaders: ['X-Request-ID'],
+  });
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.useGlobalPipes(createValidationPipe());

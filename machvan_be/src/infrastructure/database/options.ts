@@ -1,4 +1,6 @@
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
+import { AuditEvent } from '../../common/audit/audit-event.entity';
+import { AddRoleAndAudit1798000000002 } from './migrations/1798000000002-add-role-and-audit';
 import { databaseConfig } from '../../config/database.config';
 import { AuthSession } from '../../modules/auth/entities/auth-session.entity';
 import { Product } from '../../modules/products/entities/product.entity';
@@ -7,11 +9,19 @@ import { CreateProducts1798000000000 } from './migrations/1798000000000-create-p
 import { CreateAuth1798000000001 } from './migrations/1798000000001-create-auth';
 
 export function databaseOptions(): PostgresConnectionOptions {
+  const config = databaseConfig();
   return {
     type: 'postgres',
-    url: databaseConfig().url,
-    entities: [Product, User, AuthSession],
-    migrations: [CreateProducts1798000000000, CreateAuth1798000000001],
+    url: config.url,
+    poolSize: config.poolSize,
+    connectTimeoutMS: config.connectTimeoutMs,
+    extra: { statement_timeout: config.statementTimeoutMs },
+    entities: [Product, User, AuthSession, AuditEvent],
+    migrations: [
+      CreateProducts1798000000000,
+      CreateAuth1798000000001,
+      AddRoleAndAudit1798000000002,
+    ],
     synchronize: false,
     migrationsRun: false,
     installExtensions: false,

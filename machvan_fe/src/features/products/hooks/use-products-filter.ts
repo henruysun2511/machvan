@@ -2,11 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
-import type {
-  ProductQueryParams,
-  ProductSortBy,
-  ProductStatus,
-} from '../types/product.types';
+import type { ProductQueryParams, ProductSortBy, ProductStatus } from '../types/product.types';
 
 export function useProductsFilter() {
   const [searchInput, setSearchInputState] = useState('');

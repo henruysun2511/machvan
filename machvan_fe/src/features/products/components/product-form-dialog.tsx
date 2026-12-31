@@ -3,23 +3,11 @@
 import { useEffect } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Button,
-  Dialog,
-  FormField,
-  Input,
-  Select,
-  Textarea,
-} from '@/components/ui';
+import { Button, Dialog, FormField, Input, Select, Textarea } from '@/components/ui';
+import { applyFormApiError } from '@/lib/form-error';
 import { getApiErrorCode } from '@/lib/api-error';
-import {
-  productFormSchema,
-  type ProductFormValues,
-} from '../schemas/product.schema';
-import {
-  useCreateProductMutation,
-  useUpdateProductMutation,
-} from '../queries/use-products-query';
+import { productFormSchema, type ProductFormValues } from '../schemas/product.schema';
+import { useCreateProductMutation, useUpdateProductMutation } from '../queries/use-products-query';
 import type { Product } from '../types/product.types';
 
 interface ProductFormDialogProps {
@@ -39,11 +27,7 @@ const EMPTY_FORM_VALUES: ProductFormValues = {
   is_featured: false,
 };
 
-export function ProductFormDialog({
-  open,
-  product,
-  onClose,
-}: ProductFormDialogProps) {
+export function ProductFormDialog({ open, product, onClose }: ProductFormDialogProps) {
   const isEdit = Boolean(product);
   const createMutation = useCreateProductMutation();
   const updateMutation = useUpdateProductMutation(product?.id ?? '');
@@ -101,6 +85,21 @@ export function ProductFormDialog({
       }
       onClose();
     } catch (error) {
+      applyFormApiError(error, setError, [
+        'sku',
+        'name',
+        'description',
+        'category',
+        'price_vnd',
+        'stock',
+        'status',
+        'is_featured',
+      ]);
+      if (getApiErrorCode(error) === 'PRODUCT_VERSION_CONFLICT') {
+        setError('root', {
+          message: 'Dữ liệu đã thay đổi. Hãy đóng biểu mẫu và mở lại bản mới nhất trước khi lưu.',
+        });
+      }
       if (getApiErrorCode(error) === 'PRODUCT_SKU_ALREADY_EXISTS') {
         setError('sku', { message: 'SKU đã tồn tại trong danh sách sản phẩm' });
       }
@@ -112,15 +111,12 @@ export function ProductFormDialog({
       open={open}
       title={isEdit ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới'}
       onClose={onClose}
+      dismissDisabled={isPending}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label="SKU" required error={errors.sku?.message}>
-            <Input
-              {...register('sku')}
-              placeholder="PEN-001"
-              className="uppercase"
-            />
+            <Input {...register('sku')} placeholder="PEN-001" className="uppercase" />
           </FormField>
 
           <FormField label="Danh mục" error={errors.category?.message}>
@@ -133,11 +129,7 @@ export function ProductFormDialog({
         </FormField>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <FormField
-            label="Giá (VND)"
-            required
-            error={errors.price_vnd?.message}
-          >
+          <FormField label="Giá (VND)" required error={errors.price_vnd?.message}>
             <Input {...register('price_vnd')} inputMode="numeric" />
           </FormField>
 
@@ -167,16 +159,20 @@ export function ProductFormDialog({
           Sản phẩm nổi bật
         </label>
 
+        {errors.root?.message && (
+          <p role="alert" className="text-sm text-red-600">
+            {errors.root.message}
+          </p>
+        )}
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={isPending} onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending
-              ? 'Đang lưu...'
-              : isEdit
-                ? 'Lưu thay đổi'
-                : 'Tạo sản phẩm'}
+          <Button
+            type="submit"
+            disabled={isPending || errors.root?.message?.startsWith('Dữ liệu đã thay đổi') === true}
+          >
+            {isPending ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Tạo sản phẩm'}
           </Button>
         </div>
       </form>

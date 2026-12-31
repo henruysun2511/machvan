@@ -13,9 +13,7 @@ export function broadcastAuthEvent(event: AuthBroadcastEvent): void {
   }
 }
 
-export function subscribeAuthEvents(
-  onEvent: (event: AuthBroadcastEvent) => void,
-): () => void {
+export function subscribeAuthEvents(onEvent: (event: AuthBroadcastEvent) => void): () => void {
   if (typeof BroadcastChannel === 'undefined') return () => {};
   const channel = new BroadcastChannel(CHANNEL_NAME);
   channel.onmessage = (msg: MessageEvent<AuthBroadcastEvent>) => {

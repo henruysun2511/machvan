@@ -30,11 +30,12 @@ export function ConfirmDialog({
       title={title}
       onClose={onClose}
       maxWidthClass="max-w-md"
+      dismissDisabled={isPending}
     >
       <div className="text-sm text-slate-600">{description}</div>
 
       <div className="mt-6 flex justify-end gap-2">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" disabled={isPending} onClick={onClose}>
           {cancelLabel}
         </Button>
         <Button variant="danger" disabled={isPending} onClick={onConfirm}>

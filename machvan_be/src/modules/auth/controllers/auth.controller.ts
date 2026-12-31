@@ -1,7 +1,11 @@
 import { Body, Controller, Header, HttpCode, Ip, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags, ApiUnauthorizedResponse, ApiTooManyRequestsResponse } from '@nestjs/swagger';
+import {
+  ApiCookieAuth,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  ApiTooManyRequestsResponse,
+} from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
-import { CurrentUser, AuthenticatedRequest } from '../../../common/decorators/current-user.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';
@@ -26,10 +30,23 @@ export class AuthController {
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
-  @SwaggerDoc({ summary: 'Đăng nhập bằng email', bodyType: LoginDto, responseType: AuthResponseDto })
-  async login(@Body() dto: LoginDto, @Ip() ip: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  @SwaggerDoc({
+    summary: 'Đăng nhập bằng email',
+    bodyType: LoginDto,
+    responseType: AuthResponseDto,
+    errors: [400, 403],
+  })
+  async login(
+    @Body() dto: LoginDto,
+    @Ip() ip: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const pair = await this.auth.login(dto, ip);
-    res.cookie(REFRESH_COOKIE, pair.refreshToken, { ...this.cookieOptions(req), expires: pair.data.session_expires_at });
+    res.cookie(REFRESH_COOKIE, pair.refreshToken, {
+      ...this.cookieOptions(req),
+      expires: pair.data.session_expires_at,
+    });
     return pair.data;
   }
 
@@ -40,22 +57,40 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   @ApiCookieAuth(REFRESH_COOKIE)
   @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
-  @SwaggerDoc({ summary: 'Gia hạn access token và thay refresh token', responseType: AuthResponseDto })
+  @SwaggerDoc({
+    summary: 'Gia hạn access token và thay refresh token',
+    responseType: AuthResponseDto,
+    errors: [403],
+  })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const pair = await this.auth.refresh(req.cookies?.[REFRESH_COOKIE], req.ip ?? 'unknown');
-    res.cookie(REFRESH_COOKIE, pair.refreshToken, { ...this.cookieOptions(req), expires: pair.data.session_expires_at });
+    res.cookie(REFRESH_COOKIE, pair.refreshToken, {
+      ...this.cookieOptions(req),
+      expires: pair.data.session_expires_at,
+    });
     return pair.data;
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(204)
-  @SwaggerDoc({ summary: 'Đăng xuất phiên hiện tại', bearerAuth: true, status: 204 })
-  async logout(@CurrentUser() user: AuthenticatedRequest['user'], @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    await this.auth.logout(user.id, user.session_id);
+  @ApiCookieAuth(REFRESH_COOKIE)
+  @SwaggerDoc({
+    summary: 'Đăng xuất phiên hiện tại (cookie hoặc bearer hợp lệ)',
+    status: 204,
+    errors: [403],
+  })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    await this.auth.logoutCredentials(req.cookies?.[REFRESH_COOKIE], req.headers.authorization);
     res.clearCookie(REFRESH_COOKIE, this.cookieOptions(req));
   }
 
   private cookieOptions(req: Request): CookieOptions {
-    return { httpOnly: true, sameSite: 'lax', path: AUTH_PATH, secure: req.secure || authConfig().secureCookies };
+    return {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: AUTH_PATH,
+      secure: req.secure || authConfig().secureCookies,
+    };
   }
 }

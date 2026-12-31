@@ -4,7 +4,7 @@
 
 - Node.js >= 22, npm.
 - PostgreSQL 17 hoặc Docker Compose để khởi động PostgreSQL dev.
-- Git, terminal. Backend cổng 3000, frontend cổng 5173 mặc định.
+- Git, terminal. Backend cổng 3001, frontend cổng 3000 mặc định.
 
 ## Backend
 
@@ -19,7 +19,7 @@ npm run dev
 
 setup:local tạo .env với quyền file hạn chế và giá trị ngẫu nhiên, dùng flag wx nên sẽ báo lỗi nếu file đã tồn tại; không chạy lại để ghi đè. Nếu đã có PostgreSQL riêng, tạo .env từ .env.example với DATABASE_URL và JWT config hợp lệ, bỏ compose. Không dùng DB production hoặc chia sẻ JWT_SECRET.
 
-Các cấu hình mặc định/required: [Configuration Convention](../standards/configuration-convention.md). API http://localhost:3000/api/v1; Swagger http://localhost:3000/api/docs (legacy /docs vẫn có). Kiểm tra /api/v1/health/live và /api/v1/health/ready. Swagger bị tắt khi NODE_ENV=production.
+Các cấu hình mặc định/required: [Configuration Convention](../standards/configuration-convention.md). API http://localhost:3001/api/v1; Swagger http://localhost:3001/api/docs (legacy /docs vẫn có). Kiểm tra /api/v1/health/live và /api/v1/health/ready. Swagger bị tắt khi NODE_ENV=production.
 
 Tạo tài khoản test, nhập mật khẩu qua prompt (12–256 ký tự):
 
@@ -40,10 +40,10 @@ npm run dev
 Nếu cần đổi URL, tạo .env.local từ .env.example:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
+NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 ```
 
-Mở http://localhost:5173/login và dùng tài khoản ở trên. Origin frontend cần khớp allowlist BE. Không đưa backend secret vào Next.js.
+Mở http://localhost:3000/login và dùng tài khoản ở trên. Origin frontend cần khớp allowlist BE. Không đưa backend secret vào Next.js.
 
 ## Lệnh thường dùng
 

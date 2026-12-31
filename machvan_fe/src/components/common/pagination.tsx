@@ -28,8 +28,7 @@ export function Pagination({
   return (
     <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
       <span>
-        Trang {page} / {totalPages} ({total} {itemLabel})
-        {isFetching ? ' · Đang cập nhật...' : ''}
+        Trang {page} / {totalPages} ({total} {itemLabel}){isFetching ? ' · Đang cập nhật...' : ''}
       </span>
       <div className="flex gap-2">
         <Button

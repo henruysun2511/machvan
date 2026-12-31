@@ -21,7 +21,9 @@ export interface ApiErrorResponse {
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;
 /** Wire types during migration keep legacy servers supported. HTTP errors are handled by Axios. */
-export type ApiSuccessPayload<T> = Omit<ApiSuccessResponse<T>, 'request_id'> & { request_id?: string };
+export type ApiSuccessPayload<T> = Omit<ApiSuccessResponse<T>, 'request_id'> & {
+  request_id?: string;
+};
 export type ApiErrorPayload = Partial<ApiErrorResponse>;
 
 export interface PaginationMeta {
@@ -40,7 +42,9 @@ export interface PaginatedResponse<T> {
 
 export type LegacyPaginatedResponse<T> = { items: T[] } & PaginationMeta;
 
-export function normalizePagination<T>(value: PaginatedResponse<T> | LegacyPaginatedResponse<T>): PaginatedResponse<T> {
+export function normalizePagination<T>(
+  value: PaginatedResponse<T> | LegacyPaginatedResponse<T>,
+): PaginatedResponse<T> {
   if ('pagination' in value) return { items: value.items, pagination: value.pagination };
   const { items, page, page_size, total, total_pages, has_next, has_previous } = value;
   return { items, pagination: { page, page_size, total, total_pages, has_next, has_previous } };

@@ -10,18 +10,11 @@ interface ProductDetailDialogProps {
   onClose: () => void;
 }
 
-export function ProductDetailDialog({
-  productId,
-  onClose,
-}: ProductDetailDialogProps) {
+export function ProductDetailDialog({ productId, onClose }: ProductDetailDialogProps) {
   const { data, isLoading, isError } = useProductDetailQuery(productId ?? '');
 
   return (
-    <Dialog
-      open={Boolean(productId)}
-      title="Chi tiết sản phẩm"
-      onClose={onClose}
-    >
+    <Dialog open={Boolean(productId)} title="Chi tiết sản phẩm" onClose={onClose}>
       {isLoading ? (
         <div className="py-8 text-center text-sm text-slate-500">
           Đang tải thông tin sản phẩm...
@@ -38,9 +31,7 @@ export function ProductDetailDialog({
           </div>
           <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
             <dt className="text-slate-500">Tên sản phẩm</dt>
-            <dd className="text-right font-medium text-slate-900">
-              {data.name}
-            </dd>
+            <dd className="text-right font-medium text-slate-900">{data.name}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
             <dt className="text-slate-500">Danh mục</dt>
@@ -48,9 +39,7 @@ export function ProductDetailDialog({
           </div>
           <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
             <dt className="text-slate-500">Giá (VND)</dt>
-            <dd className="font-medium text-slate-900">
-              {formatVnd(data.price_vnd)}
-            </dd>
+            <dd className="font-medium text-slate-900">{formatVnd(data.price_vnd)}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
             <dt className="text-slate-500">Tồn kho</dt>
@@ -64,15 +53,11 @@ export function ProductDetailDialog({
           </div>
           <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
             <dt className="text-slate-500">Nổi bật</dt>
-            <dd className="text-slate-900">
-              {data.is_featured ? 'Có' : 'Không'}
-            </dd>
+            <dd className="text-slate-900">{data.is_featured ? 'Có' : 'Không'}</dd>
           </div>
           <div className="border-b border-slate-100 pb-2">
             <dt className="mb-1 text-slate-500">Mô tả</dt>
-            <dd className="whitespace-pre-wrap text-slate-700">
-              {data.description ?? '—'}
-            </dd>
+            <dd className="whitespace-pre-wrap text-slate-700">{data.description ?? '—'}</dd>
           </div>
           <div className="flex justify-between gap-4 text-xs text-slate-500">
             <dt>Phiên bản: v{data.row_version}</dt>

@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { subscribeAuthEvents } from '../utils/auth-channel';
-import { initSession, refreshSession } from '../utils/refresh-session';
+import { initSession, endLocalSession, syncLoginSession } from '../utils/refresh-session';
 import { useAuthStore } from '../store/use-auth-store';
 
 export function AuthInitializer({ children }: { children: ReactNode }) {
@@ -13,9 +13,9 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
 
     return subscribeAuthEvents((event) => {
       if (event.type === 'LOGOUT') {
-        useAuthStore.getState().clearSession();
+        endLocalSession();
       } else if (event.type === 'LOGIN') {
-        void refreshSession();
+        void syncLoginSession();
       }
     });
   }, []);

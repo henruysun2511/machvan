@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageHeader,
-  Pagination,
-} from '@/components/common';
+import { EmptyState, ErrorState, LoadingState, PageHeader, Pagination } from '@/components/common';
 import { Button } from '@/components/ui';
 import { useProductsFilter } from '../hooks/use-products-filter';
 import { useProductsQuery } from '../queries/use-products-query';
@@ -21,9 +15,7 @@ import { ProductTable } from './product-table';
 
 export function ProductsView() {
   const filter = useProductsFilter();
-  const { data, isLoading, isFetching, isError } = useProductsQuery(
-    filter.params,
-  );
+  const { data, isLoading, isFetching, isError } = useProductsQuery(filter.params);
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -92,19 +84,9 @@ export function ProductsView() {
         )}
       </section>
 
-      <ProductDetailDialog
-        productId={detailId}
-        onClose={() => setDetailId(null)}
-      />
-      <ProductFormDialog
-        open={formOpen}
-        product={editing}
-        onClose={() => setFormOpen(false)}
-      />
-      <ProductDeleteDialog
-        product={deleting}
-        onClose={() => setDeleting(null)}
-      />
+      <ProductDetailDialog productId={detailId} onClose={() => setDetailId(null)} />
+      <ProductFormDialog open={formOpen} product={editing} onClose={() => setFormOpen(false)} />
+      <ProductDeleteDialog product={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
 }

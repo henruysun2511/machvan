@@ -21,12 +21,7 @@ interface ProductTableProps {
   onDelete: (product: Product) => void;
 }
 
-export function ProductTable({
-  items,
-  onView,
-  onEdit,
-  onDelete,
-}: ProductTableProps) {
+export function ProductTable({ items, onView, onEdit, onDelete }: ProductTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -55,15 +50,11 @@ export function ProductTable({
                 {item.name}
               </button>
             </TableCell>
-            <TableCell className="text-slate-600">
-              {item.category ?? '—'}
-            </TableCell>
+            <TableCell className="text-slate-600">{item.category ?? '—'}</TableCell>
             <TableCell className="text-right font-medium text-slate-900">
               {formatVnd(item.price_vnd)}
             </TableCell>
-            <TableCell className="text-right text-slate-700">
-              {item.stock}
-            </TableCell>
+            <TableCell className="text-right text-slate-700">{item.stock}</TableCell>
             <TableCell>
               <ProductStatusBadge status={item.status} />
             </TableCell>
@@ -77,12 +68,7 @@ export function ProductTable({
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onEdit(item)}
-                  title="Chỉnh sửa"
-                >
+                <Button variant="ghost" size="icon" onClick={() => onEdit(item)} title="Chỉnh sửa">
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button

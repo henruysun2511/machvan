@@ -55,7 +55,10 @@ describe('AuthService', () => {
     users.findActiveForSession.mockResolvedValue(active);
     sessions.create.mockResolvedValue(session(active));
 
-    const result = await service.login({ email: 'admin@machvan.vn', password: 'Secret@123' }, '127.0.0.1');
+    const result = await service.login(
+      { email: 'admin@machvan.vn', password: 'Secret@123' },
+      '127.0.0.1',
+    );
 
     expect(limits.consume).toHaveBeenCalledWith('login-ip', '127.0.0.1', 60);
     expect(limits.consume).toHaveBeenCalledWith('login-email', 'admin@machvan.vn', 10);

@@ -45,7 +45,9 @@ describe('JwtAuthGuard', () => {
       exp: 9999999999,
     });
     auth.isSessionActive.mockResolvedValue(false);
-    await expect(guard.canActivate(mockContext('Bearer valid').context)).rejects.toThrow(UnauthorizedException);
+    await expect(guard.canActivate(mockContext('Bearer valid').context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('propagates a database failure rather than reporting invalid credentials', async () => {

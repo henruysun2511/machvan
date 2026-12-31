@@ -7,18 +7,35 @@ import { jwtOptions } from '../../../src/config/jwt.config';
 import { validateEnv } from '../../../src/config/validation.schema';
 
 const original = process.env;
-const keys = ['NODE_ENV', 'PORT', 'AUTH_ACCESS_TTL_SECONDS', 'AUTH_SESSION_TTL_SECONDS', 'AUTH_ALLOWED_ORIGINS', 'DATABASE_URL', 'JWT_SECRET', 'JWT_ISSUER', 'JWT_AUDIENCE', 'TEST_DATABASE_URL'];
+const keys = [
+  'NODE_ENV',
+  'PORT',
+  'AUTH_ACCESS_TTL_SECONDS',
+  'AUTH_SESSION_TTL_SECONDS',
+  'AUTH_ALLOWED_ORIGINS',
+  'DATABASE_URL',
+  'JWT_SECRET',
+  'JWT_ISSUER',
+  'JWT_AUDIENCE',
+  'TEST_DATABASE_URL',
+];
 
 beforeEach(() => {
   process.env = { ...original };
   for (const key of keys) delete process.env[key];
 });
-afterEach(() => { process.env = original; });
+afterEach(() => {
+  process.env = original;
+});
 
 describe('Runtime configuration', () => {
   it('preserves the development defaults and secure staging/production cookies', () => {
-    expect(appConfig()).toMatchObject({ port: 3000, swaggerEnabled: true, secureCookies: false });
-    expect(authConfig()).toMatchObject({ accessTtl: 900, sessionTtl: 604800, origins: ['http://localhost:3000', 'http://localhost:5173'] });
+    expect(appConfig()).toMatchObject({ port: 3001, swaggerEnabled: true, secureCookies: false });
+    expect(authConfig()).toMatchObject({
+      accessTtl: 900,
+      sessionTtl: 604800,
+      origins: ['http://localhost:3000', 'http://localhost:5173'],
+    });
     process.env.NODE_ENV = 'staging';
     expect(authConfig()).toMatchObject({ secureCookies: true, origins: [] });
     expect(appConfig().swaggerEnabled).toBe(true);
@@ -36,7 +53,20 @@ describe('Runtime configuration', () => {
     process.env.AUTH_ALLOWED_ORIGINS = 'https://example.test/path';
     expect(() => authConfig()).toThrow('Invalid AUTH_ALLOWED_ORIGINS');
     process.env.AUTH_ALLOWED_ORIGINS = 'https://example.test, http://localhost:5173';
-    expect(authConfig()).toMatchObject({ accessTtl: 42, origins: ['https://example.test', 'http://localhost:5173'] });
+    expect(authConfig()).toMatchObject({
+      accessTtl: 42,
+      origins: ['https://example.test', 'http://localhost:5173'],
+    });
+  });
+
+  it('rejects misspelled environments and non-PostgreSQL URLs', () => {
+    process.env.NODE_ENV = 'prod';
+    expect(() => appConfig()).toThrow('Invalid NODE_ENV');
+    process.env.NODE_ENV = 'development';
+    process.env.DATABASE_URL = 'https://example.test/db';
+    expect(() => databaseConfig()).toThrow('Invalid DATABASE_URL');
+    process.env.NODE_ENV = 'production';
+    expect(() => authConfig()).toThrow('AUTH_ALLOWED_ORIGINS is required');
   });
 
   it('requires database and JWT values without requiring the test database', () => {
@@ -49,7 +79,11 @@ describe('Runtime configuration', () => {
     process.env.JWT_ISSUER = 'test';
     process.env.JWT_AUDIENCE = 'test-api';
     expect(() => validateEnv()).not.toThrow();
-    expect(jwtOptions().signOptions).toMatchObject({ issuer: 'test', audience: 'test-api', expiresIn: 3600 });
+    expect(jwtOptions().signOptions).toMatchObject({
+      issuer: 'test',
+      audience: 'test-api',
+      expiresIn: 3600,
+    });
   });
 
   it('keeps application environment access inside config/env.ts', () => {
@@ -59,8 +93,12 @@ describe('Runtime configuration', () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = join(dir, entry.name);
         if (entry.isDirectory()) walk(path);
-        else if (entry.name.endsWith('.ts') && path !== join(src, 'config/env.ts') &&
-          /\bprocess\.env\b/.test(readFileSync(path, 'utf8'))) violations.push(path);
+        else if (
+          entry.name.endsWith('.ts') &&
+          path !== join(src, 'config/env.ts') &&
+          /\bprocess\.env\b/.test(readFileSync(path, 'utf8'))
+        )
+          violations.push(path);
       }
     }
     walk(src);

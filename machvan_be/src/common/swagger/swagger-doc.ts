@@ -29,7 +29,9 @@ export function SwaggerDoc(options: SwaggerDocOptions): MethodDecorator {
       summary: options.summary,
       description: options.description,
     }),
-    ...Array.from(errors, errorStatus => SwaggerResponse({ status: errorStatus, type: ErrorResponseDto })),
+    ...Array.from(errors, (errorStatus) =>
+      SwaggerResponse({ status: errorStatus, type: ErrorResponseDto }),
+    ),
     ...(options.bearerAuth ? [ApiBearerAuth('access-token')] : []),
     ...(options.bodyType ? [ApiBody({ type: options.bodyType })] : []),
     ...(options.responseType
@@ -41,6 +43,7 @@ export function SwaggerDoc(options: SwaggerDocOptions): MethodDecorator {
               allOf: [
                 { $ref: getSchemaPath(ApiResponse) },
                 {
+                  required: ['data'],
                   properties: {
                     data: options.isArray
                       ? { type: 'array', items: { $ref: getSchemaPath(options.responseType) } }
@@ -54,10 +57,7 @@ export function SwaggerDoc(options: SwaggerDocOptions): MethodDecorator {
       : [
           SwaggerResponse({
             status,
-            description:
-              status === 204
-                ? 'Thành công, không có nội dung'
-                : 'Thao tác thành công',
+            description: status === 204 ? 'Thành công, không có nội dung' : 'Thao tác thành công',
           }),
         ]),
   );

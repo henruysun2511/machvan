@@ -17,13 +17,15 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
   const start = process.hrtime.bigint();
   res.once('finish', () => {
     // Log the matched route template, not query strings, body, tokens or identifiers.
-    logger.log(JSON.stringify({
-      request_id: id,
-      method: req.method,
-      route: typeof req.route?.path === 'string' ? req.route.path : 'unmatched',
-      statusCode: res.statusCode,
-      duration_ms: Math.round(Number(process.hrtime.bigint() - start) / 1e6),
-    }));
+    logger.log(
+      JSON.stringify({
+        request_id: id,
+        method: req.method,
+        route: typeof req.route?.path === 'string' ? req.route.path : 'unmatched',
+        statusCode: res.statusCode,
+        duration_ms: Math.round(Number(process.hrtime.bigint() - start) / 1e6),
+      }),
+    );
   });
   next();
 }

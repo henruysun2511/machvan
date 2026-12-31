@@ -1,10 +1,4 @@
-import {
-  Check,
-  Column,
-  DeleteDateColumn,
-  Entity,
-  Index,
-} from 'typeorm';
+import { Check, Column, DeleteDateColumn, Entity, Index } from 'typeorm';
 import { VersionedBaseEntity } from '../../../common/entities/base.entity';
 import { ProductStatus } from '../constants/products.constant';
 
@@ -16,10 +10,7 @@ import { ProductStatus } from '../constants/products.constant';
 @Index('idx_products_user_created', ['user_id', 'created_at', 'id'], {
   where: '"deleted_at" IS NULL',
 })
-@Check(
-  'ck_products_price',
-  '"price_vnd" >= 0 AND "price_vnd" <= 999999999999999',
-)
+@Check('ck_products_price', '"price_vnd" >= 0 AND "price_vnd" <= 999999999999999')
 @Check('ck_products_stock', '"stock" >= 0')
 @Check('ck_products_sku', `"sku" ~ '^[A-Z0-9][A-Z0-9_-]{0,63}$'`)
 @Check('ck_products_name', 'length(btrim("name")) > 0')

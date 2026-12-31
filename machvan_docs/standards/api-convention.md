@@ -73,7 +73,7 @@ Swagger development/staging: /api/docs, /api/docs-json (legacy /docs, /docs-json
 
 ## Authentication
 
-Authorization: Bearer access_token. Refresh cookie machvan_refresh, HttpOnly, path /api/v1/auth; login/refresh có @Public nhưng vẫn kiểm tra Origin và rate limit. Session logout 204. Không trả refresh token trong JSON. Xem [Security](security-convention.md).
+Authorization: Bearer access_token. Refresh cookie machvan_refresh, HttpOnly, path /api/v1/auth; login/refresh/logout có @Public nhưng vẫn kiểm tra Origin và rate limit. Logout bằng refresh cookie hoặc bearer hợp lệ, idempotent 204. Không trả refresh token trong JSON. Xem [Security](security-convention.md).
 
 ## Tương thích
 

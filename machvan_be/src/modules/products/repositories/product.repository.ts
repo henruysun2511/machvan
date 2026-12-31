@@ -1,12 +1,8 @@
+import { recordAudit } from '../../../common/audit/audit';
+import { inTransaction } from '../../../common/database/transaction.util';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  EntityManager,
-  IsNull,
-  QueryFailedError,
-  Repository,
-  SelectQueryBuilder,
-} from 'typeorm';
+import { EntityManager, IsNull, QueryFailedError, Repository, SelectQueryBuilder } from 'typeorm';
 import { Product } from '../entities/product.entity';
 import { ProductQueryDto } from '../dto/request/product-query.dto';
 import { ProductSortBy } from '../constants/products.constant';
@@ -14,9 +10,7 @@ import { ProductSkuAlreadyExistsException } from '../exceptions/product.exceptio
 
 @Injectable()
 export class ProductRepository {
-  constructor(
-    @InjectRepository(Product) private readonly repo: Repository<Product>,
-  ) {}
+  constructor(@InjectRepository(Product) private readonly repo: Repository<Product>) {}
 
   private getRepo(manager?: EntityManager): Repository<Product> {
     return manager ? manager.getRepository(Product) : this.repo;
@@ -33,10 +27,7 @@ export class ProductRepository {
         code?: string;
         constraint?: string;
       };
-      if (
-        driver.code === '23505' &&
-        driver.constraint === 'uq_products_user_sku'
-      ) {
+      if (driver.code === '23505' && driver.constraint === 'uq_products_user_sku') {
         throw new ProductSkuAlreadyExistsException();
       }
     }
@@ -45,17 +36,22 @@ export class ProductRepository {
 
   async save(product: Product, manager?: EntityManager): Promise<Product> {
     try {
-      return await this.getRepo(manager).save(product);
+      return await inTransaction(this.repo.manager, manager, async (tx) => {
+        const saved = await this.getRepo(tx).save(product);
+        await recordAudit(tx, {
+          actor_id: saved.user_id,
+          action: 'product.create',
+          resource_type: 'product',
+          resource_id: saved.id,
+        });
+        return saved;
+      });
     } catch (error) {
       return this.rethrowWriteError(error);
     }
   }
 
-  findById(
-    id: string,
-    userId: string,
-    manager?: EntityManager,
-  ): Promise<Product | null> {
+  findById(id: string, userId: string, manager?: EntityManager): Promise<Product | null> {
     return this.getRepo(manager).findOneBy({
       id,
       user_id: userId,
@@ -63,11 +59,7 @@ export class ProductRepository {
     });
   }
 
-  findBySku(
-    sku: string,
-    userId: string,
-    manager?: EntityManager,
-  ): Promise<Product | null> {
+  findBySku(sku: string, userId: string, manager?: EntityManager): Promise<Product | null> {
     return this.getRepo(manager).findOneBy({
       sku,
       user_id: userId,
@@ -92,10 +84,7 @@ export class ProductRepository {
     filters: ProductQueryDto,
   ): SelectQueryBuilder<Product> {
     if (filters.q) {
-      const escaped = filters.q.replace(
-        /[!%_]/g,
-        (character) => '!' + character,
-      );
+      const escaped = filters.q.replace(/[!%_]/g, (character) => '!' + character);
       query.andWhere(
         `(product.name ILIKE :search ESCAPE '!' OR product.sku ILIKE :search ESCAPE '!' OR product.description ILIKE :search ESCAPE '!')`,
         { search: `%${escaped}%` },
@@ -112,9 +101,7 @@ export class ProductRepository {
         is_featured: filters.is_featured,
       });
     if (filters.in_stock !== undefined)
-      query.andWhere(
-        filters.in_stock ? 'product.stock > 0' : 'product.stock = 0',
-      );
+      query.andWhere(filters.in_stock ? 'product.stock > 0' : 'product.stock = 0');
     if (filters.price_min !== undefined)
       query.andWhere('product.price_vnd >= :price_min', {
         price_min: filters.price_min,
@@ -156,19 +143,28 @@ export class ProductRepository {
     manager?: EntityManager,
   ): Promise<Product | null> {
     try {
-      const result = await this.getRepo(manager)
-        .createQueryBuilder()
-        .update(Product)
-        .set(changes)
-        .where({
-          id,
-          user_id: userId,
-          row_version: version,
-          deleted_at: IsNull(),
-        })
-        .returning('*')
-        .execute();
-      return result.affected ? (result.raw[0] as Product) : null;
+      return await inTransaction(this.repo.manager, manager, async (tx) => {
+        const result = await this.getRepo(tx)
+          .createQueryBuilder()
+          .update(Product)
+          .set(changes)
+          .where({
+            id,
+            user_id: userId,
+            row_version: version,
+            deleted_at: IsNull(),
+          })
+          .returning('*')
+          .execute();
+        if (!result.affected) return null;
+        await recordAudit(tx, {
+          actor_id: userId,
+          action: 'product.update',
+          resource_type: 'product',
+          resource_id: id,
+        });
+        return result.raw[0] as Product;
+      });
     } catch (error) {
       return this.rethrowWriteError(error);
     }
@@ -180,16 +176,25 @@ export class ProductRepository {
     version: number,
     manager?: EntityManager,
   ): Promise<boolean> {
-    const result = await this.getRepo(manager)
-      .createQueryBuilder()
-      .softDelete()
-      .where({
-        id,
-        user_id: userId,
-        row_version: version,
-        deleted_at: IsNull(),
-      })
-      .execute();
-    return !!result.affected;
+    return inTransaction(this.repo.manager, manager, async (tx) => {
+      const result = await this.getRepo(tx)
+        .createQueryBuilder()
+        .softDelete()
+        .where({
+          id,
+          user_id: userId,
+          row_version: version,
+          deleted_at: IsNull(),
+        })
+        .execute();
+      if (result.affected)
+        await recordAudit(tx, {
+          actor_id: userId,
+          action: 'product.delete',
+          resource_type: 'product',
+          resource_id: id,
+        });
+      return !!result.affected;
+    });
   }
 }

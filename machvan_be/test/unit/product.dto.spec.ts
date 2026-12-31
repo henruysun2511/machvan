@@ -10,10 +10,7 @@ const create = { sku: 'PEN-001', name: 'Bút bi', price_vnd: '15000' };
 
 describe('Product DTOs', () => {
   it('applies pagination defaults and a safe sort', async () => {
-    const result = await pipe.transform(
-      {},
-      { type: 'query', metatype: ProductQueryDto },
-    );
+    const result = await pipe.transform({}, { type: 'query', metatype: ProductQueryDto });
     expect(result).toMatchObject({
       page: 1,
       page_size: 20,
@@ -90,10 +87,7 @@ describe('Product DTOs', () => {
     { user_id: 'injected' },
   ])('rejects invalid or protected create fields %j', async (input) => {
     await expect(
-      pipe.transform(
-        { ...create, ...input },
-        { type: 'body', metatype: CreateProductDto },
-      ),
+      pipe.transform({ ...create, ...input }, { type: 'body', metatype: CreateProductDto }),
     ).rejects.toThrow();
   });
 
@@ -120,10 +114,7 @@ describe('Product DTOs', () => {
     { row_version: '1' },
   ])('rejects invalid nulls or types in PATCH %j', async (input) => {
     await expect(
-      pipe.transform(
-        { row_version: 1, ...input },
-        { type: 'body', metatype: UpdateProductDto },
-      ),
+      pipe.transform({ row_version: 1, ...input }, { type: 'body', metatype: UpdateProductDto }),
     ).rejects.toThrow();
   });
 });

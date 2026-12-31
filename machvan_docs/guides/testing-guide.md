@@ -57,3 +57,7 @@ Khởi động BE/FE, dùng tài khoản test. Kiểm tra login, refresh sau khi
 ## CI
 
 Workflow có hai job backend và frontend, chạy typecheck, test, build, backend E2E với PostgreSQL 17 service. CI không tự deploy. Kiểm tra trạng thái run trên GitHub trước khi merge; local pass không đồng nghĩa CI pass. ESLint/Prettier chưa là CI gate.
+
+## Quality gates sau shared core
+
+Cả BE/FE: npm run lint, npm run format:check, npm run typecheck, npm test, npm run build. Dùng npm run format để chuẩn hóa source/test. Backend E2E kiểm tra PostgreSQL riêng; FE npm run test:browser dùng Playwright và hai tài khoản test riêng (SMOKE_EMAIL_A, SMOKE_EMAIL_B, SMOKE_PASSWORD). Cần chạy BE 3001/FE 3000, đã migrate database test và cài Chromium (npx playwright install chromium trong machvan_fe). CI browser-smoke tạo PostgreSQL và hai tài khoản disposable, không dùng dữ liệu thật.

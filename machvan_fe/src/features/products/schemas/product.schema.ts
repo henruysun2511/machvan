@@ -9,32 +9,20 @@ export const productFormSchema = z.object({
     .trim()
     .transform((v) => v.toUpperCase())
     .refine((v) => SKU_REGEX.test(v), {
-      message:
-        'SKU dài 1–64 ký tự, chỉ gồm chữ không dấu, số, gạch ngang hoặc gạch dưới',
+      message: 'SKU dài 1–64 ký tự, chỉ gồm chữ không dấu, số, gạch ngang hoặc gạch dưới',
     }),
   name: z
     .string()
     .trim()
     .min(1, 'Tên sản phẩm không được để trống')
     .max(150, 'Tên sản phẩm tối đa 150 ký tự'),
-  description: z
-    .string()
-    .trim()
-    .max(2000, 'Mô tả tối đa 2000 ký tự')
-    .optional()
-    .or(z.literal('')),
-  category: z
-    .string()
-    .trim()
-    .max(100, 'Danh mục tối đa 100 ký tự')
-    .optional()
-    .or(z.literal('')),
+  description: z.string().trim().max(2000, 'Mô tả tối đa 2000 ký tự').optional().or(z.literal('')),
+  category: z.string().trim().max(100, 'Danh mục tối đa 100 ký tự').optional().or(z.literal('')),
   price_vnd: z
     .string()
     .trim()
     .refine((v) => PRICE_VND_REGEX.test(v), {
-      message:
-        'Giá VND phải là số nguyên không âm, tối đa 15 chữ số, không có số 0 thừa ở đầu',
+      message: 'Giá VND phải là số nguyên không âm, tối đa 15 chữ số, không có số 0 thừa ở đầu',
     }),
   stock: z.coerce
     .number()
