@@ -58,7 +58,13 @@ RBAC là kiểm soát theo hành động, không thay thế ABAC/ACL, dữ liệ
 
 RBAC dùng cùng convention với module mẫu Products:
 
-- Backend `modules/rbac`: controller theo tài nguyên, DTO riêng trong `dto/request` và `dto/response`, TypeORM entities, repositories, service, mapper, constants, exceptions. Repository trả bản ghi dữ liệu; mapper chọn trường response và chuẩn hóa phân trang. Truy vấn tổng hợp quyền và advisory lock giữ trong repository để đảm bảo atomicity và current-DB grants.
-- Frontend `features/rbac`: mỗi view, table, dialog có file riêng; `hooks/` xử lý filter debounce, `queries/` quản lý query key theo revision và mutation, `services/` quản lý HTTP/AbortSignal và bóc response, `schemas/` dùng Zod + React Hook Form, `types/` khai báo DTO, `index.ts` là public feature entry. Không gọi API hay tạo React Query trực tiếp trong component.
+- Backend `modules/authorization`: controller theo tài nguyên, DTO riêng trong `dto/request` và `dto/response`, TypeORM entities, repositories, service, mapper, constants, exceptions. Repository trả bản ghi dữ liệu; mapper chọn trường response và chuẩn hóa phân trang. Truy vấn tổng hợp quyền và advisory lock giữ trong repository để đảm bảo atomicity và current-DB grants.
+- Frontend `features/authorization`: mỗi view, table, dialog có file riêng; `hooks/` xử lý filter debounce, `queries/` quản lý query key theo revision và mutation, `services/` quản lý HTTP/AbortSignal và bóc response, `schemas/` dùng Zod + React Hook Form, `types/` khai báo DTO, `index.ts` là public feature entry. Không gọi API hay tạo React Query trực tiếp trong component.
 - Dùng lại Button, Dialog, ConfirmDialog, FormField, Table, Pagination, PageHeader, các trạng thái tải/lỗi/rỗng, error helper và permission hooks cùng Products.
 - Đợt chỉnh cấu trúc không đổi bảng, migration, endpoint, permission code, field version hay HTTP status. DELETE role tiếp tục nhận version trong JSON body để tương thích client đã phát hành.
+
+### Ranh giới module
+
+- Backend: `modules/authorization`, `AuthorizationModule` export `AuthorizationProfileService`; Auth và guard không gọi repository nội bộ trực tiếp. Các controller dùng `UuidParamPipe` chung với Products.
+- Frontend: `features/authorization` chứa PermissionGuard, Can, usePermission, ForbiddenView, đồng bộ profile qua service; auth chỉ quản lý phiên và kích hoạt đồng bộ.
+- Giữ nguyên URL API, mã quyền, bảng DB, migration, mã lỗi và lệnh bootstrap hiện có; RBAC là mô hình, không phải tên module.

@@ -34,3 +34,5 @@ Feature đọc dữ liệu qua service → apiClient; Query hook quản lý cach
 ## Phân quyền
 
 /login và /products vẫn redirect đến route mới. /admin tự chọn trang được cấp quyền; /admin/roles, /admin/permissions, /admin/users dùng permission từ backend. Route/action/menu dùng PermissionGuard/usePermission/Can. Không hardcode quyền theo vai trò. [RBAC](../machvan_docs/standards/authorization-audit.md).
+
+Module/feature quản lý phân quyền tên là `authorization`. RBAC là mô hình quyền động qua PostgreSQL; tên API, migration và CLI hiện hữu không thay đổi.

@@ -6,7 +6,7 @@ import { stdin } from 'node:process';
 import { text } from 'node:stream/consumers';
 import { QueryFailedError } from 'typeorm';
 import source from '../src/infrastructure/database/data-source';
-import { lockRbac } from '../src/modules/rbac/repositories/rbac.repository';
+import { lockRbac } from '../src/modules/authorization/repositories/authorization-admin.repository';
 import { User } from '../src/modules/users/entities/user.entity';
 
 async function main() {

@@ -1,4 +1,4 @@
-import { AuthorizationRepository } from '@/modules/rbac/repositories/authorization.repository';
+import { AuthorizationProfileService } from '@/modules/authorization/services/authorization-profile.service';
 import { JwtService } from '@nestjs/jwt';
 import { hash } from 'argon2';
 import { DataSource } from 'typeorm';
@@ -32,7 +32,7 @@ describe('AuthService', () => {
     limits as unknown as AuthRateLimitRepository,
     source as unknown as DataSource,
     jwt as unknown as JwtService,
-    authorization as unknown as AuthorizationRepository,
+    authorization as unknown as AuthorizationProfileService,
   );
 
   const user = (overrides: Partial<User> = {}) =>

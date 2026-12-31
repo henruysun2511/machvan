@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { navigation } from '@/config/navigation';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
-import { ForbiddenView } from '@/features/auth/components/forbidden-view';
+import { ForbiddenView } from '@/features/authorization/components/forbidden-view';
 export default function AdminPage() {
   const router = useRouter();
   const first = useAuthStore(

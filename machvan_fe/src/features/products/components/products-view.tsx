@@ -1,7 +1,7 @@
 'use client';
 
 import { Permission } from '@/constants/permissions';
-import { usePermission } from '@/features/auth/hooks/use-permission';
+import { usePermission } from '@/features/authorization/hooks/use-permission';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingState, PageHeader, Pagination } from '@/components/common';

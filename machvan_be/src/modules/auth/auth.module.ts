@@ -1,4 +1,4 @@
-import { RbacModule } from '../rbac/rbac.module';
+import { AuthorizationModule } from '../authorization/authorization.module';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -17,7 +17,7 @@ import { AuthService } from './services/auth.service';
 @Module({
   imports: [
     UsersModule,
-    RbacModule,
+    AuthorizationModule,
     JwtModule.registerAsync({ useFactory: jwtOptions }),
     TypeOrmModule.forFeature([AuthSession]),
   ],

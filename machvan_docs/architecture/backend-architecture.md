@@ -19,6 +19,7 @@ src/
 ├── infrastructure/database/     # options, data-source, migrations
 └── modules/
     ├── auth/                    # login, refresh, logout, session
+    ├── authorization/            # quyền động, vai trò, quyền và profile
     ├── users/                   # user entity, repository, service nội bộ
     ├── products/                # CRUD mẫu
     └── health/                  # live, ready
@@ -66,7 +67,7 @@ Global interceptor bao ngoài quá trình xử lý thành công; sơ đồ diễ
 
 ## 6. Mở rộng 27 phân hệ
 
-Mỗi module mới phải có boundary, DTO/mapper và quyền phù hợp yêu cầu SRS/FDD; dùng Products làm mẫu kỹ thuật chứ không sao chép điều kiện owner_id của Products làm quyền tài liệu. RBAC, Audit Log, storage, OCR, Kafka, Elasticsearch, Redis là các đợt phát triển riêng. Không khởi tạo các kết nối chưa dùng. Module gọi nhau qua service được export, không truy cập repository riêng của module khác trừ khi đã thiết kế rõ transaction.
+Mỗi module mới phải có boundary, DTO/mapper và quyền phù hợp yêu cầu SRS/FDD; dùng Products làm mẫu kỹ thuật chứ không sao chép điều kiện owner_id của Products làm quyền tài liệu. Authorization (RBAC động) và audit giao dịch đã có; storage, OCR, Kafka, Elasticsearch, Redis triển khai theo nghiệp vụ. Không khởi tạo các kết nối chưa dùng. Module gọi nhau qua service được export, không truy cập repository riêng của module khác trừ khi đã thiết kế rõ transaction.
 
 ## 7. Links nguồn
 
@@ -77,4 +78,4 @@ Mỗi module mới phải có boundary, DTO/mapper và quyền phù hợp yêu c
 
 ## Shared core
 
-AuthorizationGuard đọc union quyền từ các role active trong DB sau JWT, mặc định từ chối nếu endpoint không khai báo policy. Module RBAC quản lý roles, permissions, user_roles, role_permissions; audit trong transaction. Xem [Authorization & Audit](../standards/authorization-audit.md).
+AuthorizationGuard gọi AuthorizationProfileService (export từ AuthorizationModule) để đọc union quyền từ các role active trong DB sau JWT, mặc định từ chối nếu endpoint không khai báo policy. Module `authorization` quản lý roles, permissions, user_roles, role_permissions; audit trong transaction. Xem [Authorization & Audit](../standards/authorization-audit.md).

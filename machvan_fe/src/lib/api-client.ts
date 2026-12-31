@@ -26,6 +26,9 @@ export function registerRefreshHandler(handler: () => Promise<string | null>) {
 let permissionDeniedHandler: (() => void) | undefined;
 export function registerPermissionDeniedHandler(handler: () => void) {
   permissionDeniedHandler = handler;
+  return () => {
+    if (permissionDeniedHandler === handler) permissionDeniedHandler = undefined;
+  };
 }
 
 function stale() {

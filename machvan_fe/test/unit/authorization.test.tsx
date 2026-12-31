@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Permission } from '@/constants/permissions';
-import { PermissionGuard, Can } from '@/features/auth/components/permission-guard';
+import { PermissionGuard, Can } from '@/features/authorization/components/permission-guard';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
 import type { AuthUser } from '@/features/auth/types/auth.types';
 

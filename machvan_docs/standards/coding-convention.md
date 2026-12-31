@@ -33,7 +33,7 @@ Giữ statusCode trong envelope hiện tại. Không đổi casing của API ho�
 
 ## Review/Git
 
-Mỗi thay đổi nghiệp vụ đi cùng unit test, E2E phù hợp, Swagger và tài liệu. Không commit .env, node_modules, dist/.next hoặc dữ liệu thật. Làm branch theo feature/refactor và review trước khi merge; push thẳng main chỉ khi được yêu cầu. Chạy typecheck, test, build. ESLint/Prettier chưa có quy tắc và script bắt buộc trong nền tảng hiện tại; giữ định dạng nhất quán với file và bổ sung tooling trong đợt riêng.
+
 
 ## Kiểm tra mã nguồn
 

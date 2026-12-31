@@ -1,3 +1,4 @@
+import { UuidParamPipe } from '../../../common/pipes/uuid-param.pipe';
 import {
   Body,
   Controller,
@@ -6,8 +7,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
-  BadRequestException,
   Patch,
   Post,
   Query,
@@ -64,21 +63,7 @@ export class ProductsController {
     responseType: ProductResponseDto,
     bearerAuth: true,
   })
-  async detail(
-    @Param(
-      'id',
-      new ParseUUIDPipe({
-        exceptionFactory: () =>
-          new BadRequestException({
-            code: 'VALIDATION_ERROR',
-            message: 'Dữ liệu đầu vào không hợp lệ',
-            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
-          }),
-      }),
-    )
-    id: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  async detail(@Param('id', new UuidParamPipe()) id: string, @CurrentUser('id') userId: string) {
     return this.products.findOne(id, userId);
   }
 
@@ -112,18 +97,7 @@ export class ProductsController {
     bearerAuth: true,
   })
   async update(
-    @Param(
-      'id',
-      new ParseUUIDPipe({
-        exceptionFactory: () =>
-          new BadRequestException({
-            code: 'VALIDATION_ERROR',
-            message: 'Dữ liệu đầu vào không hợp lệ',
-            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
-          }),
-      }),
-    )
-    id: string,
+    @Param('id', new UuidParamPipe()) id: string,
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateProductDto,
   ) {
@@ -143,18 +117,7 @@ export class ProductsController {
     bearerAuth: true,
   })
   remove(
-    @Param(
-      'id',
-      new ParseUUIDPipe({
-        exceptionFactory: () =>
-          new BadRequestException({
-            code: 'VALIDATION_ERROR',
-            message: 'Dữ liệu đầu vào không hợp lệ',
-            field_errors: { id: ['Định dạng mã UUID không hợp lệ'] },
-          }),
-      }),
-    )
-    id: string,
+    @Param('id', new UuidParamPipe()) id: string,
     @CurrentUser('id') userId: string,
     @Query() query: DeleteProductDto,
   ): Promise<void> {

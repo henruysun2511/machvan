@@ -14,7 +14,7 @@ src/
 ├── features/
 │   ├── auth/                  # services, components, schemas, store, utils
 │   ├── products/              # components, services, queries, hooks, schemas, types
-│   └── rbac/                  # components, services, queries, hooks, schemas, types
+│   └── authorization/                  # components, services, queries, hooks, schemas, types
 ├── hooks/                     # hook dùng chung
 ├── lib/                       # http, api-client, api-error, form-error, query-client, format
 └── types/                     # API contract

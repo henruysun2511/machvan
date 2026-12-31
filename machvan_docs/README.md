@@ -42,6 +42,6 @@
 
 - [Backend README](../machvan_be/README.md), [Frontend README](../machvan_fe/README.md).
 - SRS, FDD, BPMN trong tài liệu dự án vẫn xác định nghiệp vụ và tiêu chí nghiệm thu; không bị thay thế bởi quy chuẩn kỹ thuật này.
-- Các hướng dẫn Word cũ trong `machvan_docs/` là tài liệu tham khảo trước refactor. Ưu tiên các quy chuẩn Markdown tại đây khi có khác biệt về response, phân trang, config và kiến trúc. Ưu tiên [Frontend Feature Guide](guides/frontend-feature-guide.md) khi kết nối API.
+- Hai hướng dẫn Word trong `machvan_docs/` đã cập nhật phần response, configuration và Authorization; các ví dụ nghiệp vụ trước refactor vẫn mang tính minh họa. Ưu tiên các quy chuẩn Markdown tại đây khi có khác biệt về response, phân trang, config và kiến trúc. Ưu tiên [Frontend Feature Guide](guides/frontend-feature-guide.md) khi kết nối API.
 - Hiện đã có Auth, Users (nội bộ), Products mẫu, Health. Đã có RBAC động nhiều vai trò, 5 vai trò seed, giao diện quản trị vai trò/quyền/tài khoản và audit giao dịch CRUD/RBAC. Quyền chi tiết theo phân hệ, giao diện audit và OCR, Kafka, Redis, Elasticsearch, MinIO vẫn triển khai theo nghiệp vụ.
 - Khi đổi contract hoặc cấu hình, cập nhật cả code, test, Swagger và tài liệu tương ứng trong cùng pull request.

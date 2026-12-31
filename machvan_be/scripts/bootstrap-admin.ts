@@ -3,7 +3,10 @@ import { isUUID } from 'class-validator';
 import source from '../src/infrastructure/database/data-source';
 import { MANAGEMENT_PERMISSIONS } from '../src/common/authorization/authorization';
 import { recordAudit } from '../src/common/audit/audit';
-import { RbacRepository, lockRbac } from '../src/modules/rbac/repositories/rbac.repository';
+import {
+  AuthorizationAdminRepository,
+  lockRbac,
+} from '../src/modules/authorization/repositories/authorization-admin.repository';
 
 async function main() {
   const [id, code] = process.argv.slice(2);
@@ -11,7 +14,7 @@ async function main() {
     throw new Error('Usage: npm run rbac:bootstrap-admin -- <user-uuid> <role-code>');
   await source.initialize();
   try {
-    const repo = new RbacRepository(source);
+    const repo = new AuthorizationAdminRepository(source);
     await source.transaction(async (m) => {
       await lockRbac(m);
       if (await repo.managerCount(m)) throw new Error('Đã tồn tại tài khoản có đủ quyền quản trị');

@@ -19,7 +19,7 @@ import {
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthenticatedOnly } from '../../../common/decorators/authorization.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { AuthorizationProfileDto } from '../../rbac/dto/response/authorization-profile.dto';
+import { AuthorizationProfileDto } from '../../authorization/dto/response/authorization-profile.dto';
 import { Public } from '../../../common/decorators/public.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';

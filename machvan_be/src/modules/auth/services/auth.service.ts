@@ -5,8 +5,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { isUUID } from 'class-validator';
 import { DataSource } from 'typeorm';
 import { authConfig } from '../../../config/auth.config';
-import { AuthorizationRepository } from '../../rbac/repositories/authorization.repository';
-import { AuthorizationProfileDto } from '../../rbac/dto/response/authorization-profile.dto';
+import { AuthorizationProfileService } from '../../authorization/services/authorization-profile.service';
+import { AuthorizationProfileDto } from '../../authorization/dto/response/authorization-profile.dto';
 import { UsersService } from '../../users/services/users.service';
 import { LoginDto } from '../dto/request/login.dto';
 import { AuthSession } from '../entities/auth-session.entity';
@@ -30,7 +30,7 @@ export class AuthService {
     private readonly limits: AuthRateLimitRepository,
     private readonly source: DataSource,
     private readonly jwt: JwtService,
-    private readonly authorization: AuthorizationRepository,
+    private readonly authorization: AuthorizationProfileService,
   ) {}
 
   async login(dto: LoginDto, ip: string) {

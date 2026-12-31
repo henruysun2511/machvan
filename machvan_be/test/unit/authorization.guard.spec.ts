@@ -4,7 +4,7 @@ import { Permission } from '@/common/authorization/authorization';
 import { AuthenticatedOnly, RequirePermissions } from '@/common/decorators/authorization.decorator';
 import { Public } from '@/common/decorators/public.decorator';
 import { AuthorizationGuard } from '@/common/guards/authorization.guard';
-import { AuthorizationRepository } from '@/modules/rbac/repositories/authorization.repository';
+import { AuthorizationProfileService } from '@/modules/authorization/services/authorization-profile.service';
 
 class Routes {
   @RequirePermissions(Permission.PRODUCT_READ) read() {}
@@ -15,7 +15,10 @@ class Routes {
 
 describe('AuthorizationGuard', () => {
   const repo = { profile: jest.fn() };
-  const guard = new AuthorizationGuard(new Reflector(), repo as unknown as AuthorizationRepository);
+  const guard = new AuthorizationGuard(
+    new Reflector(),
+    repo as unknown as AuthorizationProfileService,
+  );
   const context = (route: keyof Routes, id?: string) =>
     ({
       getHandler: () => Routes.prototype[route],

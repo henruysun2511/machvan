@@ -4,14 +4,14 @@ import type { Permission } from '../authorization/authorization';
 import { AUTHENTICATED_ONLY_KEY, PERMISSIONS_KEY } from '../decorators/authorization.decorator';
 import { PUBLIC_ROUTE } from '../decorators/public.decorator';
 import type { AuthenticatedRequest } from '../decorators/current-user.decorator';
-import { AuthorizationRepository } from '../../modules/rbac/repositories/authorization.repository';
+import { AuthorizationProfileService } from '../../modules/authorization/services/authorization-profile.service';
 import { PermissionDeniedException } from '../errors/permission-denied.exception';
 
 @Injectable()
 export class AuthorizationGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly authorization: AuthorizationRepository,
+    private readonly authorization: AuthorizationProfileService,
   ) {}
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const targets = [context.getHandler(), context.getClass()];

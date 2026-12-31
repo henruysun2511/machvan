@@ -97,6 +97,7 @@ export function ProductFormDialog({ open, product, onClose }: ProductFormDialogP
       ]);
       if (getApiErrorCode(error) === 'PRODUCT_VERSION_CONFLICT') {
         setError('root', {
+          type: 'PRODUCT_VERSION_CONFLICT',
           message: 'Dữ liệu đã thay đổi. Hãy đóng biểu mẫu và mở lại bản mới nhất trước khi lưu.',
         });
       }
@@ -170,7 +171,7 @@ export function ProductFormDialog({ open, product, onClose }: ProductFormDialogP
           </Button>
           <Button
             type="submit"
-            disabled={isPending || errors.root?.message?.startsWith('Dữ liệu đã thay đổi') === true}
+            disabled={isPending || errors.root?.type === 'PRODUCT_VERSION_CONFLICT'}
           >
             {isPending ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Tạo sản phẩm'}
           </Button>

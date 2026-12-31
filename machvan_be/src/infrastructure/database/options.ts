@@ -1,7 +1,7 @@
-import { Role } from '../../modules/rbac/entities/role.entity';
-import { PermissionEntity } from '../../modules/rbac/entities/permission.entity';
-import { RolePermission } from '../../modules/rbac/entities/role-permission.entity';
-import { UserRole } from '../../modules/rbac/entities/user-role.entity';
+import { Role } from '../../modules/authorization/entities/role.entity';
+import { PermissionEntity } from '../../modules/authorization/entities/permission.entity';
+import { RolePermission } from '../../modules/authorization/entities/role-permission.entity';
+import { UserRole } from '../../modules/authorization/entities/user-role.entity';
 import { DynamicRbac1798000000003 } from './migrations/1798000000003-dynamic-rbac';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { AuditEvent } from '../../common/audit/audit-event.entity';

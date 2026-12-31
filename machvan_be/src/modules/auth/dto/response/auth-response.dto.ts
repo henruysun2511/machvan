@@ -1,4 +1,4 @@
-import { AuthorizationProfileDto } from '../../../rbac/dto/response/authorization-profile.dto';
+import { AuthorizationProfileDto } from '../../../authorization/dto/response/authorization-profile.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class AuthResponseDto {
