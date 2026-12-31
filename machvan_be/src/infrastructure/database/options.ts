@@ -1,3 +1,4 @@
+import { DynamicRbac1798000000003 } from './migrations/1798000000003-dynamic-rbac';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { AuditEvent } from '../../common/audit/audit-event.entity';
 import { AddRoleAndAudit1798000000002 } from './migrations/1798000000002-add-role-and-audit';
@@ -21,6 +22,7 @@ export function databaseOptions(): PostgresConnectionOptions {
       CreateProducts1798000000000,
       CreateAuth1798000000001,
       AddRoleAndAudit1798000000002,
+      DynamicRbac1798000000003,
     ],
     synchronize: false,
     migrationsRun: false,

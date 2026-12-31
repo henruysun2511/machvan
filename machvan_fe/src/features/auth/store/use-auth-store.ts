@@ -18,7 +18,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   revision: 0,
   setSession: (accessToken, user) => {
-    const changed = get().user?.id !== user.id;
+    const previous = get().user;
+    if (previous?.id === user.id && previous.authorization_version > user.authorization_version)
+      user = previous;
+    const changed =
+      previous?.id !== user.id ||
+      previous?.authorization_version !== user.authorization_version ||
+      JSON.stringify(previous?.permissions) !== JSON.stringify(user.permissions) ||
+      JSON.stringify(previous?.roles) !== JSON.stringify(user.roles);
     if (changed) clearQuerySession();
     set((s) => ({
       status: 'authenticated',

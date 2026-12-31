@@ -1,5 +1,7 @@
 'use client';
 
+import { Permission } from '@/constants/permissions';
+import { usePermission } from '@/features/auth/hooks/use-permission';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingState, PageHeader, Pagination } from '@/components/common';
@@ -14,6 +16,7 @@ import { ProductFormDialog } from './product-form-dialog';
 import { ProductTable } from './product-table';
 
 export function ProductsView() {
+  const canWrite = usePermission(Permission.PRODUCT_WRITE);
   const filter = useProductsFilter();
   const { data, isLoading, isFetching, isError } = useProductsQuery(filter.params);
 
@@ -38,10 +41,12 @@ export function ProductsView() {
         title="Quản lý sản phẩm"
         description="Danh sách sản phẩm thuộc tài khoản hiện tại"
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            Thêm sản phẩm
-          </Button>
+          canWrite ? (
+            <Button onClick={openCreate}>
+              <Plus className="h-4 w-4" />
+              Thêm sản phẩm
+            </Button>
+          ) : undefined
         }
       />
 
@@ -64,6 +69,7 @@ export function ProductsView() {
         ) : (
           <ProductTable
             items={data.items}
+            canWrite={canWrite}
             onView={setDetailId}
             onEdit={openEdit}
             onDelete={setDeleting}
@@ -85,8 +91,12 @@ export function ProductsView() {
       </section>
 
       <ProductDetailDialog productId={detailId} onClose={() => setDetailId(null)} />
-      <ProductFormDialog open={formOpen} product={editing} onClose={() => setFormOpen(false)} />
-      <ProductDeleteDialog product={deleting} onClose={() => setDeleting(null)} />
+      <ProductFormDialog
+        open={canWrite && formOpen}
+        product={editing}
+        onClose={() => setFormOpen(false)}
+      />
+      <ProductDeleteDialog product={canWrite ? deleting : null} onClose={() => setDeleting(null)} />
     </div>
   );
 }

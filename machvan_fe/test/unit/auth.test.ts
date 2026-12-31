@@ -41,7 +41,14 @@ describe('auth module', () => {
       token_type: 'Bearer',
       expires_in: 900,
       session_expires_at: '2026-12-30T00:00:00Z',
-      user: { id: 'u1', email: 'admin@machvan.vn' },
+      user: {
+        id: 'u1',
+        email: 'admin@machvan.vn',
+        role: null,
+        roles: [],
+        permissions: [],
+        authorization_version: 1,
+      },
     });
 
     const [t1, t2] = await Promise.all([refreshSession(), refreshSession()]);

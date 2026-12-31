@@ -1,4 +1,4 @@
-// Run only against an isolated test stack with two disposable accounts.
+// Run only against an isolated test stack with two disposable accounts (A with RBAC management, B default editor).
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
@@ -21,7 +21,6 @@ if (!password || !accountA || !accountB || accountA === accountB)
     for (const [path, destination] of [
       ['/login', '/auth/login'],
       ['/products', '/admin/products'],
-      ['/admin', '/admin/products'],
     ]) {
       const response = await context.request.get(base + path, { maxRedirects: 0 });
       assert.ok([307, 308].includes(response.status()));
@@ -50,6 +49,34 @@ if (!password || !accountA || !accountB || accountA === accountB)
     await dialog.getByRole('button', { name: 'Tạo sản phẩm' }).click();
     await page.getByRole('cell', { name: sku, exact: true }).waitFor();
 
+    // Create a database-managed read-only role and assign it using the real UI.
+    const roleCode = 'smoke-' + randomUUID().slice(0, 8);
+    const roleName = 'Read only ' + roleCode;
+    await page.getByRole('link', { name: 'Vai trò', exact: true }).click();
+    await page.getByRole('button', { name: 'Tạo vai trò' }).click();
+    await dialog.getByLabel('Mã vai trò').fill(roleCode);
+    await dialog.getByLabel('Tên vai trò').fill(roleName);
+    await dialog.getByRole('button', { name: 'Lưu vai trò' }).click();
+    const roleRow = page.getByRole('row').filter({ hasText: roleCode });
+    await roleRow.getByRole('button', { name: 'Phân quyền' }).click();
+    await dialog.getByLabel(/Xem sản phẩm/).check();
+    await dialog.getByRole('button', { name: 'Lưu phân quyền' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    await page.getByRole('link', { name: 'Danh mục quyền' }).click();
+    await page.getByText('products:read', { exact: true }).waitFor();
+    await page.getByRole('link', { name: 'Tài khoản', exact: true }).click();
+    await page
+      .getByRole('row')
+      .filter({ hasText: accountB })
+      .getByRole('button', { name: 'Gán vai trò' })
+      .click();
+    await dialog.getByLabel(/Biên tập viên/).uncheck();
+    await dialog.getByLabel(new RegExp(roleName)).check();
+    await dialog.getByRole('button', { name: 'Lưu vai trò' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    await page.getByRole('link', { name: 'Sản phẩm', exact: true }).click();
+    await page.getByRole('cell', { name: sku, exact: true }).waitFor();
+
     const second = await context.newPage();
     await second.goto(base + '/admin/products');
     await second.getByRole('cell', { name: sku, exact: true }).waitFor();
@@ -59,6 +86,10 @@ if (!password || !accountA || !accountB || accountA === accountB)
     await login(page, accountB);
     await page.getByText('Chưa có sản phẩm nào phù hợp.').waitFor();
     assert.equal(await page.getByRole('cell', { name: sku, exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Thêm sản phẩm' }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Vai trò', exact: true }).count(), 0);
+    await page.goto(base + '/admin/roles');
+    await page.getByRole('heading', { name: 'Không có quyền truy cập (403)' }).waitFor();
 
     await logout(page);
     await login(page, accountA);
@@ -74,7 +105,7 @@ if (!password || !accountA || !accountB || accountA === accountB)
     await page.reload();
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor();
     console.log(
-      'Browser smoke PASS: login, create, multi-tab refresh/logout, account isolation, update, delete, reload after logout',
+      'Browser smoke PASS: login, create, multi-tab refresh/logout, account isolation, update, delete, reload after logout, dynamic role creation, permissions, assignments and route/action gating',
     );
   } finally {
     await browser.close();

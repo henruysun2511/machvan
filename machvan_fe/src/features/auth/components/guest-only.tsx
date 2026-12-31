@@ -11,16 +11,12 @@ export function GuestOnly({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      router.replace(ROUTES.PRODUCTS);
+      router.replace(ROUTES.ADMIN);
     }
   }, [status, router]);
 
   if (status === 'loading' || status === 'authenticated') {
-    return (
-      <div className="text-sm text-slate-500">
-        Đang chuyển hướng...
-      </div>
-    );
+    return <div className="text-sm text-slate-500">Đang chuyển hướng...</div>;
   }
 
   return <>{children}</>;

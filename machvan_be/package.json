@@ -20,7 +20,8 @@
     "setup:local": "node scripts/setup-local.cjs",
     "lint": "eslint src test scripts",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx,cjs}\" \"scripts/**/*.{ts,cjs}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx,cjs}\" \"scripts/**/*.{ts,cjs}\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx,cjs}\" \"scripts/**/*.{ts,cjs}\"",
+    "rbac:bootstrap-admin": "ts-node scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@inquirer/password": "4.0.23",

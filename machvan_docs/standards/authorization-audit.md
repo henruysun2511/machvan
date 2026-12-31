@@ -1,11 +1,55 @@
-# Phân quyền và nhật ký nghiệp vụ
+# Phân quyền động (RBAC) và nhật ký nghiệp vụ
 
-Migration 1798000000002 thêm role vào users (admin, quantri, pm, qc, editor) và bảng audit_events. Tài khoản hiện có mặc định editor theo nguyên tắc quyền tối thiểu. Không tự nâng quyền từ email. CLI user:create -- <email> [uuid] [role] hỗ trợ role rõ ràng; cần UUID khi truyền role. Việc đổi role tài khoản hiện hữu thuộc quy trình quản trị DB được phê duyệt, chưa có API/UI quản lý.
+## Mô hình dữ liệu
 
-JwtAuthGuard xác thực phiên. AuthorizationGuard chạy sau đó và đọc role đang hoạt động từ DB khi endpoint có @Roles hoặc @RequirePermissions. Class/handler roles cùng áp dụng; permission phải thỏa toàn bộ. Không coi frontend là rào bảo mật. Mọi module vẫn cần kiểm tra phạm vi bản ghi ở repository.
+Migration `1798000000003-dynamic-rbac` thay cột `users.role` bằng phân quyền nhiều vai trò:
 
-Các quyền mẫu products:read và products:write được cấp cho cả năm role để không thay đổi CRUD theo chủ sở hữu đang có. Danh sách quyền nghiệp vụ lưu trữ sẽ bổ sung khi triển khai phân hệ theo SRS/FDD; không mặc định admin bypass owner check.
+| Bảng | Vai trò |
+|---|---|
+| roles | Mã, tên, mô tả, trạng thái, system/default, version |
+| permissions | Danh mục mã hành động thực tế, phân hệ, tên, is_privileged |
+| user_roles | N–N tài khoản–vai trò, khóa chính ghép |
+| role_permissions | N–N vai trò–quyền, khóa chính ghép |
+| users | authorization_version để kiểm tra thay đổi quyền |
+| audit_events | Actor, action, resource, thời gian, details tối thiểu |
 
-AuditEvent lưu actor_id, action, resource_type, resource_id, created_at. ProductRepository ghi product.create/update/delete trong cùng transaction với thay đổi dữ liệu; lỗi ghi audit làm rollback thao tác. Thao tác xung đột hoặc bị từ chối không tạo success audit. Không lưu nội dung tài liệu, token, mật khẩu hay request body. Request log và application error log tách riêng, gắn request_id.
+Migration chuyển **đúng** vai trò cũ của từng tài khoản; 5 vai trò ban đầu giữ products:read/write. Vai trò admin ban đầu có thêm quyền quản lý RBAC. Tài khoản tạo mới nhận vai trò mặc định đang hoạt động trong DB qua trigger (editor ban đầu); không tự nâng admin từ email. Đây là dữ liệu khởi tạo một lần, không phải mapping runtime. Không chạy seed ghi đè quyền đã cấu hình. Các mã permission cố định trong source chỉ định hành động API, không quy định vai trò nào được quyền đó.
 
-Chưa có audit UI, retention policy, chống sửa/xóa audit cấp DB, audit đăng nhập thất bại hoặc nhật ký nghiệp vụ ngoài Products; không tuyên bố đáp ứng đầy đủ yêu cầu lưu trữ/pháp lý từ lớp nền này.
+## Luồng xác thực và quyền
+
+JWT chỉ chứa định danh tài khoản/phiên. JwtAuthGuard xác thực phiên đang hoạt động; AuthorizationGuard truy vấn union quyền từ tất cả vai trò active tại thời điểm request. Không cache grants trong JWT/BE; không bypass theo tên admin. Endpoint phải sử dụng `@Public()`, `@AuthenticatedOnly()` hoặc `@RequirePermissions(Permission.X)`; thiếu metadata bị 403. Tất cả quyền khai báo (class + handler) đều phải thỏa. Repository nghiệp vụ tiếp tục lọc phạm vi bản ghi (owner đối với Products). Không tin permission từ FE.
+
+Login, refresh và GET /api/v1/auth/me cung cấp user gồm id, email, roles (id/code/name), permissions (string[]), authorization_version và role (mã vai trò active đầu tiên theo thứ tự code hoặc null, chỉ để tương thích hiển thị). Không dùng role cũ để phân quyền.
+
+## API quản trị
+
+Tiền tố /api/v1; tất cả thành công dùng response envelope chuẩn (trừ DELETE 204), danh sách dùng data.items/data.pagination. Query list: page, page_size (tối đa 100), search.
+
+| HTTP | Endpoint | Permission | Body |
+|---|---|---|---|
+| GET | /auth/me | AuthenticatedOnly | — |
+| GET | /roles | roles:read | — |
+| POST | /roles | roles:write | code, name, description? |
+| PATCH | /roles/:id | roles:write | name, description, is_active, version |
+| DELETE | /roles/:id | roles:delete | version (JSON body) |
+| PUT | /roles/:id/permissions | roles:assign-permissions | permission_ids: UUID[], version |
+| GET | /permissions | permissions:read | — |
+| GET | /users | users:read | — |
+| PUT | /users/:id/roles | users:assign-roles | role_ids: UUID[], version (= authorization_version) |
+
+PUT thay toàn bộ tập gán, mảng rỗng thu hồi toàn bộ; không tự retry khi 409. Không tạo permission tùy ý: khi thêm API nghiệp vụ, thêm mã trong BE/FE (nếu cần), migration INSERT permission mới, test deny-by-default. Để tránh tự nâng quyền, grant đầu tiên cho mã mới phải được duyệt và thêm bằng migration dữ liệu rõ ràng vào một role được ủy quyền; sau đó quản trị viên đã có quyền mới có thể phân phối qua API. Nếu mọi tài khoản mất một quyền, khôi phục theo migration dữ liệu được duyệt/backup. Không cấp tự động quyền module mới cho admin hay các role khác.
+
+## Ràng buộc an toàn
+
+- Code role immutable; mã định danh unique trong DB. Vai trò hệ thống hoặc mặc định không được xóa/vô hiệu hóa; role đang gán không được xóa. Không cấp permission is_privileged cho role mặc định. Có thể tạo, sửa, xóa hoặc vô hiệu hóa vai trò tùy chỉnh theo quyền.
+- Gán/sửa/xóa role chỉ với quyền hiện có của chính actor: phải có toàn bộ quyền hiện tại và quyền được yêu cầu của role đích; áp dụng cả cấp vai trò cho người dùng. Không tin mã vai trò admin. Vai trò bị vô hiệu hóa không cấp quyền.
+- Mutation tuần tự bằng PostgreSQL advisory transaction lock, kiểm tra lại quyền actor trong transaction, kiểm tra version, cập nhật version, ghi audit cùng transaction. Không cho phép làm mất tài khoản active cuối cùng có đủ bộ quyền quản trị (roles:read/write/assign-permissions, permissions:read, users:read/assign-roles). Nếu chưa có quản trị viên, bootstrap bằng CLI tin cậy; không tự cấp từ request. Không chỉnh bảng RBAC trực tiếp ngoài migration/khôi phục có kiểm soát.
+- Phiên đang đăng nhập bị thu hồi quyền ngay ở request BE tiếp theo. Request đã qua guard trước thời điểm thu hồi có thể hoàn tất. FE tự đồng bộ khi login/refresh, focus, mỗi 30 giây và lỗi FORBIDDEN_PERMISSION; thay quyền tăng revision và xóa query cache. Không tự gửi lại mutation 403.
+
+## Nhật ký
+
+Thay đổi Product và RBAC ghi actor_id, action, resource_type, resource_id, created_at, details (ID quyền/vai trò trước/sau, metadata tối thiểu nếu cần). Không lưu token, mật khẩu, request body hay tài liệu. Thao tác thất bại rollback, không tạo success audit. Request log và application error log tách riêng, gắn request_id.
+
+## Phạm vi
+
+RBAC là kiểm soát theo hành động, không thay thế ABAC/ACL, dữ liệu phòng ban/dự án/hồ sơ, mức độ mật, ủy quyền, retention/audit UI, quy trình nghiệp vụ 27 phân hệ. Các phần đó triển khai theo SRS/FDD/BPMN, không mặc định admin bypass.

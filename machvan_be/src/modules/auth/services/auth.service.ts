@@ -5,7 +5,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { isUUID } from 'class-validator';
 import { DataSource } from 'typeorm';
 import { authConfig } from '../../../config/auth.config';
-import { User } from '../../users/entities/user.entity';
+import { AuthorizationRepository } from '../../rbac/repositories/authorization.repository';
+import { AuthorizationProfileDto } from '../../rbac/dto/authorization-profile.dto';
 import { UsersService } from '../../users/services/users.service';
 import { LoginDto } from '../dto/request/login.dto';
 import { AuthSession } from '../entities/auth-session.entity';
@@ -29,6 +30,7 @@ export class AuthService {
     private readonly limits: AuthRateLimitRepository,
     private readonly source: DataSource,
     private readonly jwt: JwtService,
+    private readonly authorization: AuthorizationRepository,
   ) {}
 
   async login(dto: LoginDto, ip: string) {
@@ -45,7 +47,9 @@ export class AuthService {
       const token = randomBytes(32).toString('hex');
       const expires = new Date(Date.now() + this.config.sessionTtl * 1000);
       const session = await this.sessions.create(manager, user.id, digest(token), expires);
-      return this.issue(user, session, token);
+      const profile = await this.authorization.profile(user.id, manager);
+      if (!profile) throw new InvalidCredentialsException();
+      return this.issue(profile, session, token);
     });
   }
 
@@ -56,8 +60,16 @@ export class AuthService {
       const token = randomBytes(32).toString('hex');
       const session = await this.sessions.rotate(manager, digest(raw), digest(token));
       if (!session) throw new InvalidSessionException();
-      return this.issue(session.user, session, token);
+      const profile = await this.authorization.profile(session.user_id, manager);
+      if (!profile) throw new InvalidSessionException();
+      return this.issue(profile, session, token);
     });
+  }
+
+  async me(id: string) {
+    const profile = await this.authorization.profile(id);
+    if (!profile) throw new InvalidSessionException();
+    return profile;
   }
 
   logout(userId: string, sessionId: string) {
@@ -90,7 +102,7 @@ export class AuthService {
     return this.sessions.isActive(sessionId, userId);
   }
 
-  private issue(user: User, session: AuthSession, refreshToken: string) {
+  private issue(user: AuthorizationProfileDto, session: AuthSession, refreshToken: string) {
     const now = Math.floor(Date.now() / 1000);
     const ttl = Math.min(
       this.config.accessTtl,

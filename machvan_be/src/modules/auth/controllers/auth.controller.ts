@@ -1,4 +1,15 @@
-import { Body, Controller, Header, HttpCode, Ip, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Ip,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiTags,
@@ -6,6 +17,9 @@ import {
   ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
+import { AuthenticatedOnly } from '../../../common/decorators/authorization.decorator';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { AuthorizationProfileDto } from '../../rbac/dto/authorization-profile.dto';
 import { Public } from '../../../common/decorators/public.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';
@@ -83,6 +97,19 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logoutCredentials(req.cookies?.[REFRESH_COOKIE], req.headers.authorization);
     res.clearCookie(REFRESH_COOKIE, this.cookieOptions(req));
+  }
+
+  @AuthenticatedOnly()
+  @Get('me')
+  @Header('Cache-Control', 'no-store')
+  @SwaggerDoc({
+    summary: 'Quyền hiện tại của tài khoản',
+    responseType: AuthorizationProfileDto,
+    bearerAuth: true,
+    errors: [401, 403],
+  })
+  me(@CurrentUser() user: { id: string }) {
+    return this.auth.me(user.id);
   }
 
   private cookieOptions(req: Request): CookieOptions {

@@ -1,4 +1,3 @@
-import { Role } from '../../../common/authorization/authorization';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('users')
@@ -12,8 +11,8 @@ export class User {
   @Column({ type: 'text', select: false })
   password_hash!: string;
 
-  @Column({ type: 'varchar', length: 16, default: Role.EDITOR })
-  role!: Role;
+  @Column({ type: 'integer', default: 1 })
+  authorization_version!: number;
 
   @Column({ default: true })
   is_active!: boolean;

@@ -23,6 +23,11 @@ export function registerRefreshHandler(handler: () => Promise<string | null>) {
   refreshHandler = handler;
 }
 
+let permissionDeniedHandler: (() => void) | undefined;
+export function registerPermissionDeniedHandler(handler: () => void) {
+  permissionDeniedHandler = handler;
+}
+
 function stale() {
   return new ApiError('Phiên đăng nhập đã thay đổi', 401, 'SESSION_CHANGED');
 }
@@ -66,6 +71,9 @@ apiClient.interceptors.response.use(
         return apiClient(config);
       }
     }
-    throw toApiError(error);
+    const normalized = toApiError(error);
+    if (normalized.code === 'FORBIDDEN_PERMISSION' && config.url !== '/auth/me')
+      permissionDeniedHandler?.();
+    throw normalized;
   },
 );

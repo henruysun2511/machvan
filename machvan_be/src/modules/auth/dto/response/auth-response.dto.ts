@@ -1,16 +1,5 @@
-import { Role } from '../../../../common/authorization/authorization';
+import { AuthorizationProfileDto } from '../../../rbac/dto/authorization-profile.dto';
 import { ApiProperty } from '@nestjs/swagger';
-
-class LoginUserDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
-
-  @ApiProperty({ format: 'email' })
-  email!: string;
-
-  @ApiProperty({ enum: Role })
-  role!: Role;
-}
 
 export class AuthResponseDto {
   @ApiProperty()
@@ -25,6 +14,6 @@ export class AuthResponseDto {
   @ApiProperty({ type: String, format: 'date-time' })
   session_expires_at!: Date;
 
-  @ApiProperty({ type: LoginUserDto })
-  user!: LoginUserDto;
+  @ApiProperty({ type: AuthorizationProfileDto })
+  user!: AuthorizationProfileDto;
 }

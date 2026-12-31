@@ -1,7 +1,7 @@
 import { SetMetadata } from '@nestjs/common';
-import type { Permission, Role } from '../authorization/authorization';
-export const ROLES_KEY = 'machvan:roles';
+import type { Permission } from '../authorization/authorization';
 export const PERMISSIONS_KEY = 'machvan:permissions';
-export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
+export const AUTHENTICATED_ONLY_KEY = 'machvan:authenticated-only';
+export const AuthenticatedOnly = () => SetMetadata(AUTHENTICATED_ONLY_KEY, true);
 export const RequirePermissions = (...permissions: Permission[]) =>
   SetMetadata(PERMISSIONS_KEY, permissions);

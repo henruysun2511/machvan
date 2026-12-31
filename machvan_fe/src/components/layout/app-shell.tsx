@@ -32,15 +32,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <span className="text-base font-bold text-slate-900">{siteConfig.name}</span>
           <div className="flex items-center gap-3">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm text-slate-600 hover:text-slate-900"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navigation
+              .filter((item) => user?.permissions?.includes(item.permission))
+              .map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm text-slate-600 hover:text-slate-900"
+                >
+                  {item.label}
+                </Link>
+              ))}
             <span className="text-sm text-slate-500">{user?.email ?? '—'}</span>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />

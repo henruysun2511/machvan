@@ -13,8 +13,22 @@ import { apiClient } from '@/lib/api-client';
 import { productsKeys } from '@/features/products/queries/use-products-query';
 import type { AuthResponse } from '@/features/auth';
 
-const userA = { id: 'a', email: 'a@example.test' };
-const userB = { id: 'b', email: 'b@example.test' };
+const userA = {
+  id: 'a',
+  email: 'a@example.test',
+  role: null,
+  roles: [],
+  permissions: [],
+  authorization_version: 1,
+};
+const userB = {
+  id: 'b',
+  email: 'b@example.test',
+  role: null,
+  roles: [],
+  permissions: [],
+  authorization_version: 1,
+};
 const response: AuthResponse = {
   access_token: 'new',
   token_type: 'Bearer',

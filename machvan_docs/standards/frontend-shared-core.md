@@ -6,3 +6,5 @@
 - Product dialog khi row_version conflict yêu cầu đóng, tải lại và mở dữ liệu mới; không tự ghi đè. Delete conflict đóng dialog sau thông báo.
 - Dialog dùng HTML dialog showModal, tiêu đề liên kết, Escape, focus return; không đóng trong lúc mutation pending. FormField liên kết label, lỗi và aria-invalid với đầu vào.
 - Các UI cho tài liệu, cây thư mục, upload, metadata triển khai khi có use case cụ thể. API types vẫn khai báo TypeScript thủ công; kiểm tra contract thông qua backend HTTP/OpenAPI và frontend service tests.
+
+- Quyền lấy từ hồ sơ auth hiện hành. usePermission/Can/PermissionGuard và navigation check mã hành động, không role code. 403 FORBIDDEN_PERMISSION kích hoạt sync /auth/me, không retry mutation. RBAC dùng version để phát hiện xung đột; đóng dialog và mở dữ liệu mới nếu 409.

@@ -1,6 +1,6 @@
 # Mạch Văn Frontend
 
-Next.js 16 App Router, React 19, TypeScript, Tailwind v4, Axios, TanStack Query, Zustand, React Hook Form, Zod. Hiện có Auth và Products (feature mẫu).
+Next.js 16 App Router, React 19, TypeScript, Tailwind v4, Axios, TanStack Query, Zustand, React Hook Form, Zod. Hiện có Auth, Products (feature mẫu) và quản trị RBAC động.
 
 ## Chạy local
 
@@ -30,3 +30,7 @@ npm run build
 - [Testing](../machvan_docs/guides/testing-guide.md)
 
 Feature đọc dữ liệu qua service → apiClient; Query hook quản lý cache; UI dùng pagination nested, error helper và component chung. Product hỗ trợ backend cũ/mới trong giai đoạn chuyển đổi. Đọc AGENTS.md và tài liệu Next.js của phiên bản đã cài trước khi viết code liên quan framework.
+
+## Phân quyền
+
+/login và /products vẫn redirect đến route mới. /admin tự chọn trang được cấp quyền; /admin/roles, /admin/permissions, /admin/users dùng permission từ backend. Route/action/menu dùng PermissionGuard/usePermission/Can. Không hardcode quyền theo vai trò. [RBAC](../machvan_docs/standards/authorization-audit.md).

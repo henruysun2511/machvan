@@ -1,21 +1,20 @@
-export enum Role {
-  ADMIN = 'admin',
-  QUANTRI = 'quantri',
-  PM = 'pm',
-  QC = 'qc',
-  EDITOR = 'editor',
-}
+// Stable API capability identifiers, not role grants. Grants live exclusively in PostgreSQL.
 export enum Permission {
   PRODUCT_READ = 'products:read',
   PRODUCT_WRITE = 'products:write',
+  ROLE_READ = 'roles:read',
+  ROLE_WRITE = 'roles:write',
+  ROLE_DELETE = 'roles:delete',
+  ROLE_ASSIGN_PERMISSIONS = 'roles:assign-permissions',
+  PERMISSION_READ = 'permissions:read',
+  USER_READ = 'users:read',
+  USER_ASSIGN_ROLES = 'users:assign-roles',
 }
-// Preserve existing owner-scoped sample CRUD for all five roles.
-// New business modules must define their own explicitly approved permissions.
-const productPermissions = [Permission.PRODUCT_READ, Permission.PRODUCT_WRITE] as const;
-export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
-  [Role.ADMIN]: productPermissions,
-  [Role.QUANTRI]: productPermissions,
-  [Role.PM]: productPermissions,
-  [Role.QC]: productPermissions,
-  [Role.EDITOR]: productPermissions,
-};
+export const MANAGEMENT_PERMISSIONS = [
+  Permission.ROLE_READ,
+  Permission.ROLE_WRITE,
+  Permission.ROLE_ASSIGN_PERMISSIONS,
+  Permission.PERMISSION_READ,
+  Permission.USER_READ,
+  Permission.USER_ASSIGN_ROLES,
+];

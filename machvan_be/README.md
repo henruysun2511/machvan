@@ -1,6 +1,6 @@
 # Mạch Văn Backend
 
-Backend NestJS, TypeScript strict, TypeORM và PostgreSQL 17. Module `products` là mẫu CRUD cho dữ liệu thuộc từng tài khoản. Quyền sở hữu đến từ `sub` của JWT đã xác thực. Hệ thống phát hành tài khoản và token có thể được tích hợp riêng.
+Backend NestJS, TypeScript strict, TypeORM và PostgreSQL 17. Module `products` là mẫu CRUD cho dữ liệu thuộc từng tài khoản. Quyền sở hữu đến từ `sub` của JWT đã xác thực. Auth, phiên đăng nhập và RBAC động qua PostgreSQL đã được tích hợp. Không có mapping role-permission runtime.
 
 ## Kế hoạch và lựa chọn thiết kế
 
@@ -104,3 +104,7 @@ npm start
 - [Database convention](../machvan_docs/standards/database-convention.md)
 - [Security convention](../machvan_docs/standards/security-convention.md)
 - [Testing guide](../machvan_docs/guides/testing-guide.md)
+
+## RBAC động
+
+Chạy migration mới trước khi khởi động. Tạo tài khoản admin bằng `npm run user:create -- <email> <uuid> admin` (mã role được tra DB); tài khoản hiện hữu giữ vai trò cũ. API /auth/me, /roles, /permissions, /users dùng response chuẩn; xem [RBAC](../machvan_docs/standards/authorization-audit.md) và [migration/rollback](../machvan_docs/guides/rbac-migration-guide.md).

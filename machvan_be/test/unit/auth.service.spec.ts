@@ -1,3 +1,4 @@
+import { AuthorizationRepository } from '@/modules/rbac/repositories/authorization.repository';
 import { JwtService } from '@nestjs/jwt';
 import { hash } from 'argon2';
 import { DataSource } from 'typeorm';
@@ -15,12 +16,23 @@ describe('AuthService', () => {
   const source = { transaction: jest.fn((cb: (manager: unknown) => unknown) => cb({})) };
   const jwt = { sign: jest.fn(() => 'signed-jwt') };
 
+  const authorization = {
+    profile: jest.fn(async (id: string) => ({
+      id,
+      email: 'admin@machvan.vn',
+      role: null,
+      roles: [],
+      permissions: [],
+      authorization_version: 1,
+    })),
+  };
   const service = new AuthService(
     users as unknown as UsersService,
     sessions as unknown as AuthSessionRepository,
     limits as unknown as AuthRateLimitRepository,
     source as unknown as DataSource,
     jwt as unknown as JwtService,
+    authorization as unknown as AuthorizationRepository,
   );
 
   const user = (overrides: Partial<User> = {}) =>
@@ -46,6 +58,14 @@ describe('AuthService', () => {
     limits.consume.mockResolvedValue(undefined);
     source.transaction.mockImplementation((cb: (manager: unknown) => unknown) => cb({}));
     jwt.sign.mockReturnValue('signed-jwt');
+    authorization.profile.mockImplementation(async (id) => ({
+      id,
+      email: 'admin@machvan.vn',
+      role: null,
+      roles: [],
+      permissions: [],
+      authorization_version: 1,
+    }));
   });
 
   it('logs in active user with valid password and issues token pair', async () => {

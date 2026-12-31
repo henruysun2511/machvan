@@ -1,6 +1,6 @@
 # Kiến trúc Frontend
 
-Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Axios, TanStack Query, Zustand, React Hook Form và Zod. Feature-based architecture; hiện có Auth và Products.
+Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Axios, TanStack Query, Zustand, React Hook Form và Zod. Feature-based architecture; hiện có Auth, Products và RBAC.
 
 ```text
 src/
@@ -10,10 +10,11 @@ src/
 │   ├── common/                # pagination, trạng thái, page header
 │   └── layout/                # AppShell
 ├── config/                    # api.config.ts, site.ts, navigation.ts
-├── constants/                 # route constants
+├── constants/                 # route, permission identifiers
 ├── features/
 │   ├── auth/                  # services, components, schemas, store, utils
-│   └── products/              # components, services, queries, hooks, schemas, types
+│   ├── products/              # components, services, queries, hooks, schemas, types
+│   └── rbac/                  # components, services, types
 ├── hooks/                     # hook dùng chung
 ├── lib/                       # http, api-client, api-error, form-error, query-client, format
 └── types/                     # API contract
@@ -50,3 +51,7 @@ flowchart TD
 - [src/types/api.types.ts](../../machvan_fe/src/types/api.types.ts)
 - [src/lib/api-client.ts](../../machvan_fe/src/lib/api-client.ts)
 - [Feature guide](../guides/frontend-feature-guide.md)
+
+## Phân quyền động
+
+Route /admin chọn trang đầu tiên được cấp quyền; /admin/roles, /admin/permissions, /admin/users quản lý RBAC. Navigation, PermissionGuard và usePermission chỉ dùng grants từ auth profile, không có role mapping. AuthInitializer đồng bộ /auth/me khi focus và mỗi 30 giây; 403 quyền trigger sync. Đổi authorization_version hoặc tập role/quyền làm tăng revision và xóa cache.

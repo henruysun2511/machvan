@@ -10,10 +10,6 @@ export class UsersService {
     return this.users.findForLogin(email);
   }
 
-  findActiveRole(id: string) {
-    return this.users.findActiveRole(id);
-  }
-
   findActiveForSession(id: string, manager: EntityManager) {
     return this.users.findActiveForSession(id, manager);
   }

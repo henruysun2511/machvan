@@ -1,9 +1,16 @@
-import type { Role } from '@/constants/roles';
+export interface AssignedRole {
+  id: string;
+  code: string;
+  name: string;
+}
 
 export interface AuthUser {
   id: string;
   email: string;
-  role?: Role;
+  role: string | null;
+  roles: AssignedRole[];
+  permissions: string[];
+  authorization_version: number;
 }
 
 export interface AuthResponse {

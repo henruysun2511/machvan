@@ -58,4 +58,16 @@ Repository Product chuyển riêng unique index SKU thành PRODUCT_SKU_ALREADY_E
 3. Thêm exception typed, message an toàn và field_errors nếu phù hợp.
 4. Bổ sung test backend và hành vi UI, cập nhật bảng này và Swagger.
 
-RBAC, Audit và nghiệp vụ hồ sơ tương lai sẽ bổ sung danh mục khi triển khai; không coi mã lỗi đề xuất là đã được hỗ trợ.
+## RBAC
+
+| HTTP | Code | Ý nghĩa |
+|---|---|---|
+| 403 | FORBIDDEN_PERMISSION | Thiếu quyền hiện hành hoặc cố gán quyền ngoài phạm vi actor |
+| 404 | ROLE_NOT_FOUND / USER_NOT_FOUND | Đối tượng không tồn tại |
+| 400 | INVALID_REFERENCE | Permission hoặc role không tồn tại/không được gán |
+| 409 | PROTECTED_ROLE | Bảo vệ role hệ thống, mặc định hoặc đang sử dụng |
+| 409 | LAST_MANAGER | Thao tác làm mất quản trị viên đủ quyền cuối cùng |
+| 409 | CONCURRENT_MODIFICATION | Version đã thay đổi, tải lại |
+| 409 | DUPLICATE_RESOURCE | Trùng mã role |
+
+Audit và nghiệp vụ hồ sơ tương lai bổ sung mã khi triển khai.

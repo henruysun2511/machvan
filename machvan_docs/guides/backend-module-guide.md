@@ -72,3 +72,5 @@ Khai báo module constants cho error code. Ví dụ lỗi not found của Produc
 - [ ] Chặn truy cập tài nguyên ngoài phạm vi, xử lý concurrency khi cần.
 - [ ] Không đọc env trực tiếp, không ghi secret hoặc dữ liệu mật ra log.
 - [ ] Unit/E2E/typecheck/build pass; frontend và docs đồng bộ.
+
+Mọi endpoint phải khai báo @RequirePermissions(Permission.X), @AuthenticatedOnly() hoặc @Public(). Mã permission mới phải có migration catalog; grant đầu tiên qua migration dữ liệu đã được duyệt, tiếp theo phân phối qua API RBAC, không hardcode role. [Quy chuẩn RBAC](../standards/authorization-audit.md).

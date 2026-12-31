@@ -77,4 +77,4 @@ Mỗi module mới phải có boundary, DTO/mapper và quyền phù hợp yêu c
 
 ## Shared core
 
-AuthorizationGuard kiểm tra role từ DB sau JWT, yêu cầu permission được khai báo. AuditEvent lưu nhật ký CRUD mẫu trong transaction, migration additive. Xem [Authorization & Audit](../standards/authorization-audit.md).
+AuthorizationGuard đọc union quyền từ các role active trong DB sau JWT, mặc định từ chối nếu endpoint không khai báo policy. Module RBAC quản lý roles, permissions, user_roles, role_permissions; audit trong transaction. Xem [Authorization & Audit](../standards/authorization-audit.md).

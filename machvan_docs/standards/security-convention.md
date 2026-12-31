@@ -21,7 +21,7 @@
 
 ## Chưa triển khai
 
-Đã có 5 role, guard permission và audit CRUD mẫu (xem [Authorization & Audit](authorization-audit.md)). Permission chi tiết theo nghiệp vụ, phạm vi phòng ban/dự án/ủy quyền/mức độ mật, audit UI và quy trình hồ sơ nhạy cảm là phần triển khai riêng theo đặc tả. Audit Log khác Application Log; thiết kế retention, quyền đọc, chống chỉnh sửa, dữ liệu tối thiểu và lưu vết theo nghiệp vụ. Không thay đổi quyền của tài khoản hiện tại khi chưa có kế hoạch migrate và test.
+Đã có RBAC động nhiều vai trò, 5 vai trò seed, guard permission và audit CRUD/RBAC (xem [Authorization & Audit](authorization-audit.md)). Permission chi tiết theo nghiệp vụ, phạm vi phòng ban/dự án/ủy quyền/mức độ mật, audit UI và quy trình hồ sơ nhạy cảm là phần triển khai riêng theo đặc tả. Audit Log khác Application Log; thiết kế retention, quyền đọc, chống chỉnh sửa, dữ liệu tối thiểu và lưu vết theo nghiệp vụ. Không thay đổi quyền của tài khoản hiện tại khi chưa có kế hoạch migrate và test.
 
 ## Kiểm thử bắt buộc
 

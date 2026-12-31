@@ -24,8 +24,10 @@ Các cấu hình mặc định/required: [Configuration Convention](../standards
 Tạo tài khoản test, nhập mật khẩu qua prompt (12–256 ký tự):
 
 ```sh
-npm run user:create -- admin@machvan.vn
+npm run user:create -- admin@machvan.vn <uuid> admin
 ```
+
+Thay <uuid> bằng UUID mới; email không tự quyết định quyền. Để tạo tài khoản có role mặc định, bỏ UUID và code role.
 
 Tạo token local nếu cần thử Swagger: `npm run --silent dev:token`. Chỉ dùng với database phát triển; production bị chặn.
 
@@ -43,7 +45,7 @@ Nếu cần đổi URL, tạo .env.local từ .env.example:
 NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 ```
 
-Mở http://localhost:3000/login và dùng tài khoản ở trên. Origin frontend cần khớp allowlist BE. Không đưa backend secret vào Next.js.
+Mở http://localhost:3000/auth/login và dùng tài khoản ở trên. Origin frontend cần khớp allowlist BE. Không đưa backend secret vào Next.js.
 
 ## Lệnh thường dùng
 
@@ -64,4 +66,6 @@ E2E cần TEST_DATABASE_URL trỏ DB test riêng. Thư mục .env, .env.local v�
 - PORT đã dùng: đổi PORT và NEXT_PUBLIC_API_URL, origin nếu đổi cổng frontend.
 - DB connection refused: kiểm tra Docker/PostgreSQL, port và health, không reset/mất dữ liệu để sửa.
 - 401: kiểm tra session/issuer/audience và token; 403: kiểm tra quyền/Origin; 500/503: xem log bằng request_id.
-- Khi chỉ pull đợt config/docs này: không cần migration mới; npm ci nếu cần đồng bộ dependencies, rồi khởi động lại ứng dụng.
+- Khi pull bản RBAC động: backup và chạy migration mới trước khi khởi động BE/FE. Xem [RBAC migration](rbac-migration-guide.md).
+
+Quản trị vai trò tại /admin/roles, /admin/permissions, /admin/users nếu được cấp quyền. Xem [RBAC](rbac-migration-guide.md) để tạo tài khoản admin rõ ràng.

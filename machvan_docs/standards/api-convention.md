@@ -12,6 +12,13 @@ Base URL: `/api/v1` (URI versioning). Đặt tên danh từ số nhiều, kebab-
 | DELETE | /products/:id?row_version=2 | 204, body rỗng |
 | POST | /auth/login, /auth/refresh | 200 |
 | POST | /auth/logout | 204, body rỗng |
+| GET | /auth/me, /roles, /permissions, /users | 200 |
+| POST | /roles | 201 |
+| PATCH | /roles/:id | 200 |
+| DELETE | /roles/:id | 204, body rỗng |
+| PUT | /roles/:id/permissions, /users/:id/roles | 200 |
+
+Chi tiết body và permission từng RBAC endpoint: [Authorization & Audit](authorization-audit.md).
 
 ## Success contract
 

@@ -1,15 +1,14 @@
-import { Role } from '../../../common/authorization/authorization';
-import { User } from '../../users/entities/user.entity';
+import { AuthorizationProfileDto } from '../../rbac/dto/authorization-profile.dto';
 import { AuthResponseDto } from '../dto/response/auth-response.dto';
 
 export function toAuthResponse(
-  user: User,
+  user: AuthorizationProfileDto,
   accessToken: string,
   ttl: number,
   expiresAt: Date,
 ): AuthResponseDto {
   return {
-    user: { id: user.id, email: user.email, role: user.role ?? Role.EDITOR },
+    user,
     access_token: accessToken,
     token_type: 'Bearer',
     expires_in: ttl,

@@ -16,12 +16,13 @@ import { ProductStatusBadge } from './product-status-badge';
 
 interface ProductTableProps {
   items: Product[];
+  canWrite: boolean;
   onView: (id: string) => void;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
 
-export function ProductTable({ items, onView, onEdit, onDelete }: ProductTableProps) {
+export function ProductTable({ items, canWrite, onView, onEdit, onDelete }: ProductTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -68,18 +69,27 @@ export function ProductTable({ items, onView, onEdit, onDelete }: ProductTablePr
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onEdit(item)} title="Chỉnh sửa">
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onDelete(item)}
-                  title="Xóa"
-                  className="hover:bg-red-50 hover:text-red-600"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {canWrite && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit(item)}
+                      title="Chỉnh sửa"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onDelete(item)}
+                      title="Xóa"
+                      className="hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
               </div>
             </TableCell>
           </TableRow>

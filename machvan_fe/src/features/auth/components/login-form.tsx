@@ -30,7 +30,7 @@ export function LoginForm() {
     try {
       await loginSession(values);
       toast.success('Đăng nhập thành công');
-      router.replace(ROUTES.PRODUCTS);
+      router.replace(ROUTES.ADMIN);
     } catch (error) {
       applyFormApiError(error, setError, ['email', 'password']);
     } finally {
