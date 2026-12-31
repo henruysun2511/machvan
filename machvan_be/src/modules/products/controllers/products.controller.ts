@@ -14,7 +14,7 @@ import {
 import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiTags, ApiUnauthorizedResponse, ApiUnprocessableEntityResponse } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';
-import { ApiResponse } from '../../../common/response/api-response';
+import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
 import { CreateProductDto } from '../dto/request/create-product.dto';
 import { UpdateProductDto } from '../dto/request/update-product.dto';
@@ -32,6 +32,7 @@ export class ProductsController {
   constructor(private readonly products: ProductsService) {}
 
   @Get()
+  @ResponseMessage('Lấy danh sách sản phẩm thành công')
   @SwaggerDoc({
     summary: 'Danh sách sản phẩm với bộ lọc, sắp xếp và phân trang',
     responseType: ProductListDto,
@@ -41,13 +42,11 @@ export class ProductsController {
     @CurrentUser('id') userId: string,
     @Query() query: ProductQueryDto,
   ) {
-    return ApiResponse.success(
-      await this.products.findAll(userId, query),
-      'Lấy danh sách sản phẩm thành công',
-    );
+    return this.products.findAll(userId, query);
   }
 
   @Get(':id')
+  @ResponseMessage('Lấy sản phẩm thành công')
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   @SwaggerDoc({
     summary: 'Chi tiết sản phẩm thuộc tài khoản hiện tại',
@@ -58,13 +57,11 @@ export class ProductsController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') userId: string,
   ) {
-    return ApiResponse.success(
-      await this.products.findOne(id, userId),
-      'Lấy sản phẩm thành công',
-    );
+    return this.products.findOne(id, userId);
   }
 
   @Post()
+  @ResponseMessage('Tạo sản phẩm thành công')
   @ApiConflictResponse({ type: ErrorResponseDto })
   @ApiUnprocessableEntityResponse({ type: ErrorResponseDto })
   @HttpCode(HttpStatus.CREATED)
@@ -79,13 +76,11 @@ export class ProductsController {
     @CurrentUser('id') userId: string,
     @Body() dto: CreateProductDto,
   ) {
-    return ApiResponse.created(
-      await this.products.create(userId, dto),
-      'Tạo sản phẩm thành công',
-    );
+    return this.products.create(userId, dto);
   }
 
   @Patch(':id')
+  @ResponseMessage('Cập nhật sản phẩm thành công')
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   @ApiConflictResponse({ type: ErrorResponseDto })
   @ApiUnprocessableEntityResponse({ type: ErrorResponseDto })
@@ -100,10 +95,7 @@ export class ProductsController {
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateProductDto,
   ) {
-    return ApiResponse.success(
-      await this.products.update(id, userId, dto),
-      'Cập nhật sản phẩm thành công',
-    );
+    return this.products.update(id, userId, dto);
   }
 
   @Delete(':id')

@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 /** Successful JSON responses. HTTP 204 endpoints intentionally return no body. */
 export class ApiResponse<T> {
   @ApiProperty({ type: Boolean, example: true })
-  success = true;
+  success: true = true;
 
   @ApiProperty({ example: 200 })
   statusCode!: number;
@@ -16,6 +16,9 @@ export class ApiResponse<T> {
 
   @ApiProperty({ type: String, format: 'date-time', example: '2026-12-13T08:00:00.000Z' })
   timestamp = new Date().toISOString();
+
+  @ApiProperty({ format: 'uuid' })
+  request_id!: string;
 
   static success<T>(
     data: T,

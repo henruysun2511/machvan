@@ -80,11 +80,11 @@ export function ProductsView() {
 
         {data && (
           <Pagination
-            page={data.page}
-            totalPages={data.total_pages}
-            total={data.total}
-            hasPrevious={data.has_previous}
-            hasNext={data.has_next}
+            page={data.pagination.page}
+            totalPages={data.pagination.total_pages}
+            total={data.pagination.total}
+            hasPrevious={data.pagination.has_previous}
+            hasNext={data.pagination.has_next}
             isFetching={isFetching}
             itemLabel="sản phẩm"
             onPageChange={filter.setPage}

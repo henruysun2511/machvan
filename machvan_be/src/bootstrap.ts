@@ -1,4 +1,8 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { VersioningType } from '@nestjs/common';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { requestIdMiddleware } from './common/middleware/request-id.middleware';
+import { validateEnv } from './config/env';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
@@ -10,21 +14,27 @@ import { AppModule } from './app.module';
 import { createValidationPipe } from './common/pipes/validation.pipe';
 
 export async function createApp() {
+  validateEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.set('trust proxy', 1);
+  app.use(requestIdMiddleware);
   app.use(cookieParser());
-  app.enableCors({ origin: authConfig().origins, credentials: true });
-  app.setGlobalPrefix('api/v1');
+  app.enableCors({ origin: authConfig().origins, credentials: true, exposedHeaders: ['X-Request-ID'] });
+  app.setGlobalPrefix('api');
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new HttpExceptionFilter(), new TypeOrmExceptionFilter());
+  app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('Mạch Văn API')
       .setVersion('1')
       .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
-      .addCookieAuth(REFRESH_COOKIE)
+      .addCookieAuth(REFRESH_COOKIE, { type: 'apiKey', in: 'cookie' }, REFRESH_COOKIE)
       .build();
-    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api/docs', app, document);
+    SwaggerModule.setup('docs', app, document); // legacy URL
   }
   return app;
 }

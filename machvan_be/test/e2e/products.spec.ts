@@ -73,7 +73,7 @@ describe('Products HTTP API with PostgreSQL', () => {
 
   it('requires a valid token and rejects an owner supplied in the body', async () => {
     const unauthenticated = await api().get(base).expect(401);
-    expect(unauthenticated.body).toEqual({ code: 'UNAUTHORIZED', message: expect.any(String) });
+    expect(unauthenticated.body).toMatchObject({ success: false, statusCode: 401, code: 'UNAUTHORIZED', message: expect.any(String), data: null, timestamp: expect.any(String), request_id: unauthenticated.headers['x-request-id'] });
     const expired = new JwtService(jwtOptions()).sign({ sub: owner, sid: ownerSession }, { expiresIn: -1 });
     await api().get(base).set('Authorization', 'Bearer ' + expired).expect(401);
     const invalid = await api().post(base).set('Authorization', authorization)
@@ -86,14 +86,14 @@ describe('Products HTTP API with PostgreSQL', () => {
     const created = await api().post(base).set('Authorization', authorization).send(input).expect(201);
     expect(created.body).toEqual({
       success: true, statusCode: 201, message: expect.any(String),
-      timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/), data: expect.any(Object),
+      timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/), request_id: created.headers['x-request-id'], data: expect.any(Object),
     });
     const { id } = created.body.data;
     expect(created.body.data).toMatchObject({ row_version: 1, price_vnd: '15000', sku: input.sku.toUpperCase() });
     expect(created.body.data).not.toHaveProperty('user_id');
     const list = await api().get(base).set('Authorization', authorization)
       .query({ q: '50%_off!', in_stock: 'true', page_size: 1 }).expect(200);
-    expect(list.body.data).toMatchObject({ total: 1, items: [{ id }] });
+    expect(list.body.data).toMatchObject({ total: 1, items: [{ id }], pagination: { page: 1, page_size: 1, total: 1, total_pages: 1, has_next: false, has_previous: false } });
     const detail = await api().get(base + '/' + id).set('Authorization', authorization).expect(200);
     expect(detail.body).toMatchObject({ success: true, statusCode: 200, data: { id } });
     const updated = await api().patch(base + '/' + id).set('Authorization', authorization)
@@ -138,14 +138,23 @@ describe('Products HTTP API with PostgreSQL', () => {
     try {
       const result = await api().post(base).set('Authorization', authorization)
         .send({ ...product(), sku: 'RESERVED-TEST' }).expect(422);
-      expect(result.body).toEqual({ code: 'BUSINESS_CONSTRAINT_VIOLATION', message: expect.any(String) });
+      expect(result.body).toMatchObject({ success: false, statusCode: 422, code: 'BUSINESS_CONSTRAINT_VIOLATION', message: expect.any(String), data: null, request_id: result.headers['x-request-id'] });
     } finally {
       await migrations.query('ALTER TABLE products DROP CONSTRAINT test_reserved_sku');
     }
   });
 
+  it('reports liveness and database readiness publicly', async () => {
+    for (const suffix of ['live', 'ready']) {
+      const result = await api().get('/api/v1/health/' + suffix).expect(200);
+      expect(result.body).toMatchObject({ success: true, statusCode: 200, data: { status: 'ok' }, request_id: result.headers['x-request-id'] });
+    }
+  });
+
   it('publishes the five CRUD operations in OpenAPI', async () => {
-    const { body } = await api().get('/docs-json').expect(200);
+    const { body } = await api().get('/api/docs-json').expect(200);
+    await api().get('/docs-json').expect(200);
+    expect(body.components.securitySchemes.machvan_refresh.name).toBe('machvan_refresh');
     expect(Object.keys(body.paths[base]).sort()).toEqual(['get', 'post']);
     expect(Object.keys(body.paths[base + '/{id}']).sort()).toEqual(['delete', 'get', 'patch']);
     const create = body.paths[base].post;

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { authConfig } from './auth.config';
 
 export function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -16,4 +17,12 @@ export function jwtOptions() {
     verifyOptions: { issuer, audience, algorithms: ['HS256' as const] },
     signOptions: { issuer, audience, algorithm: 'HS256' as const, expiresIn: 3600 },
   };
+}
+
+export function validateEnv(): void {
+  requiredEnv('DATABASE_URL');
+  jwtOptions();
+  authConfig();
+  const port = Number(process.env.PORT ?? 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
 }

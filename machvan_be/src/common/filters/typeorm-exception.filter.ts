@@ -6,7 +6,9 @@ import {
   Logger,
 } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { errorResponse } from '../errors/error-response.factory';
+import { ErrorCode } from '../constants/error-code.constant';
 
 /**
  * TypeOrmExceptionFilter — Chuyển đổi lỗi PostgreSQL sang HTTP status & { code, message }.
@@ -18,7 +20,7 @@ export class TypeOrmExceptionFilter implements ExceptionFilter {
   catch(exception: QueryFailedError, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    if (response.headersSent) return;
 
     const driverError = exception.driverError as
       | { code?: string; detail?: string }
@@ -26,7 +28,7 @@ export class TypeOrmExceptionFilter implements ExceptionFilter {
     const pgCode = driverError?.code;
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-    let code = 'DATABASE_ERROR';
+    let code: string = ErrorCode.DATABASE;
     let message = 'Lỗi thao tác cơ sở dữ liệu';
 
     switch (pgCode) {
@@ -58,15 +60,11 @@ export class TypeOrmExceptionFilter implements ExceptionFilter {
         break;
       default:
         this.logger.error(
-          `Postgres error [${pgCode}]: ${exception.message}`,
-          exception.stack,
+          `Postgres error [${pgCode}]`,
         );
         break;
     }
 
-    this.logger.warn(
-      `[${request.method}] ${request.url} → ${statusCode} ${code} (pg=${pgCode})`,
-    );
-    response.status(statusCode).json({ code, message });
+    response.status(statusCode).json(errorResponse(response, statusCode, { code, message }));
   }
 }

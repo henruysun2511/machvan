@@ -32,7 +32,17 @@ describe('productService', () => {
       params: { page: 1, page_size: 20, status: 'active' },
       signal: controller.signal,
     });
-    expect(result.total).toBe(0);
+    expect(result.pagination.total).toBe(0);
+  });
+
+  it('reads the new nested response without depending on legacy aliases', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
+      data: { success: true, statusCode: 200, data: { items: [], pagination: {
+        page: 2, page_size: 20, total: 25, total_pages: 2, has_next: false, has_previous: true,
+      } } },
+    });
+    const result = await productService.list({ page: 2 });
+    expect(result.pagination).toMatchObject({ page: 2, total: 25, has_previous: true });
   });
 
   it('sends row_version as query param on remove()', async () => {

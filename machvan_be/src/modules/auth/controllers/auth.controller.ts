@@ -3,7 +3,7 @@ import { ApiCookieAuth, ApiTags, ApiUnauthorizedResponse, ApiTooManyRequestsResp
 import type { CookieOptions, Request, Response } from 'express';
 import { CurrentUser, AuthenticatedRequest } from '../../../common/decorators/current-user.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
-import { ApiResponse } from '../../../common/response/api-response';
+import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { ErrorResponseDto } from '../../../common/response/error-response.dto';
 import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
 import { authConfig } from '../../../config/auth.config';
@@ -22,6 +22,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @ResponseMessage('Đăng nhập thành công')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
@@ -29,11 +30,12 @@ export class AuthController {
   async login(@Body() dto: LoginDto, @Ip() ip: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const pair = await this.auth.login(dto, ip);
     res.cookie(REFRESH_COOKIE, pair.refreshToken, { ...this.cookieOptions(req), expires: pair.data.session_expires_at });
-    return ApiResponse.success(pair.data, 'Đăng nhập thành công');
+    return pair.data;
   }
 
   @Public()
   @Post('refresh')
+  @ResponseMessage('Gia hạn phiên thành công')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiCookieAuth(REFRESH_COOKIE)
@@ -42,7 +44,7 @@ export class AuthController {
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const pair = await this.auth.refresh(req.cookies?.[REFRESH_COOKIE], req.ip ?? 'unknown');
     res.cookie(REFRESH_COOKIE, pair.refreshToken, { ...this.cookieOptions(req), expires: pair.data.session_expires_at });
-    return ApiResponse.success(pair.data, 'Gia hạn phiên thành công');
+    return pair.data;
   }
 
   @Post('logout')

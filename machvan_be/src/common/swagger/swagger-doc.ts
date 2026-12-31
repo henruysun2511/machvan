@@ -8,6 +8,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { ApiResponse } from '../response/api-response';
+import { ErrorResponseDto } from '../response/error-response.dto';
 
 interface SwaggerDocOptions {
   summary: string;
@@ -16,15 +17,19 @@ interface SwaggerDocOptions {
   responseType?: Type<unknown>;
   status?: number;
   bearerAuth?: boolean;
+  isArray?: boolean;
+  errors?: number[];
 }
 
 export function SwaggerDoc(options: SwaggerDocOptions): MethodDecorator {
   const status = options.status ?? 200;
+  const errors = new Set([500, ...(options.errors ?? [])]);
   return applyDecorators(
     ApiOperation({
       summary: options.summary,
       description: options.description,
     }),
+    ...Array.from(errors, errorStatus => SwaggerResponse({ status: errorStatus, type: ErrorResponseDto })),
     ...(options.bearerAuth ? [ApiBearerAuth('access-token')] : []),
     ...(options.bodyType ? [ApiBody({ type: options.bodyType })] : []),
     ...(options.responseType
@@ -37,7 +42,9 @@ export function SwaggerDoc(options: SwaggerDocOptions): MethodDecorator {
                 { $ref: getSchemaPath(ApiResponse) },
                 {
                   properties: {
-                    data: { $ref: getSchemaPath(options.responseType) },
+                    data: options.isArray
+                      ? { type: 'array', items: { $ref: getSchemaPath(options.responseType) } }
+                      : { $ref: getSchemaPath(options.responseType) },
                   },
                 },
               ],

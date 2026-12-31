@@ -9,15 +9,24 @@ export class ProductListDto extends PaginatedResponse<ProductResponseDto> {
   })
   items!: ProductResponseDto[];
 
+  // Deprecated aliases for clients deployed before the response migration.
+  @ApiProperty({ example: 1, deprecated: true })
+  page!: number;
+  @ApiProperty({ example: 20, deprecated: true })
+  page_size!: number;
+  @ApiProperty({ example: 100, deprecated: true })
+  total!: number;
+
   @ApiProperty({
+    deprecated: true,
     example: 5,
     description: 'Tổng số trang, bằng 0 khi chưa có dữ liệu',
   })
   total_pages!: number;
 
-  @ApiProperty({ example: true, description: 'Có trang tiếp theo' })
+  @ApiProperty({ example: true, deprecated: true, description: 'Có trang tiếp theo' })
   has_next!: boolean;
 
-  @ApiProperty({ example: false, description: 'Có trang trước' })
+  @ApiProperty({ example: false, deprecated: true, description: 'Có trang trước' })
   has_previous!: boolean;
 }

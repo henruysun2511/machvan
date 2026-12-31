@@ -29,17 +29,9 @@ export class ProductMapper {
     page: number,
     pageSize: number,
   ): ProductListDto {
-    const totalPages = Math.ceil(total / pageSize);
-    return {
-      ...PaginatedResponse.of(
-        products.map((product) => this.toResponse(product)),
-        total,
-        page,
-        pageSize,
-      ),
-      total_pages: totalPages,
-      has_next: page < totalPages,
-      has_previous: page > 1 && total > 0,
-    };
+    const result = PaginatedResponse.of(
+      products.map((product) => this.toResponse(product)), total, page, pageSize,
+    );
+    return { ...result, ...result.pagination };
   }
 }

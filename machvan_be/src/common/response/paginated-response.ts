@@ -1,32 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PaginationMetaDto } from './pagination-meta.dto';
 
-/**
- * PaginatedResponse<T> — Chuẩn phân trang theo thiết kế API: { items, page, page_size, total }.
- */
 export class PaginatedResponse<T> {
   @ApiProperty({ isArray: true })
   items!: T[];
 
-  @ApiProperty({ example: 1 })
-  page!: number;
+  @ApiProperty({ type: PaginationMetaDto })
+  pagination!: PaginationMetaDto;
 
-  @ApiProperty({ example: 20 })
-  page_size!: number;
-
-  @ApiProperty({ example: 100 })
-  total!: number;
-
-  static of<T>(
-    items: T[],
-    total: number,
-    page: number,
-    page_size: number,
-  ): PaginatedResponse<T> {
-    const res = new PaginatedResponse<T>();
-    res.items = items;
-    res.page = page;
-    res.page_size = page_size;
-    res.total = total;
-    return res;
+  static of<T>(items: T[], total: number, page: number, page_size: number): PaginatedResponse<T> {
+    const total_pages = Math.ceil(total / page_size);
+    return Object.assign(new PaginatedResponse<T>(), {
+      items,
+      pagination: { page, page_size, total, total_pages, has_next: page < total_pages, has_previous: page > 1 && total > 0 },
+    });
   }
 }

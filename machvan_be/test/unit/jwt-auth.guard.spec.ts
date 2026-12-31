@@ -48,6 +48,18 @@ describe('JwtAuthGuard', () => {
     await expect(guard.canActivate(mockContext('Bearer valid').context)).rejects.toThrow(UnauthorizedException);
   });
 
+  it('propagates a database failure rather than reporting invalid credentials', async () => {
+    reflector.getAllAndOverride.mockReturnValue(false);
+    jwt.verifyAsync.mockResolvedValue({
+      sub: '11111111-1111-4111-8111-111111111111',
+      sid: '22222222-2222-4222-8222-222222222222',
+      exp: 9999999999,
+    });
+    const failure = new Error('database unavailable');
+    auth.isSessionActive.mockRejectedValue(failure);
+    await expect(guard.canActivate(mockContext('Bearer valid').context)).rejects.toBe(failure);
+  });
+
   it('attaches user id and session_id when session is active', async () => {
     reflector.getAllAndOverride.mockReturnValue(false);
     const sub = '11111111-1111-4111-8111-111111111111';
