@@ -20,22 +20,22 @@ export class JwtAuthGuard implements CanActivate {
     }
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? '')?.[1];
-    if (!token) throw new UnauthorizedException();
+    if (!token) throw new UnauthorizedException('Vui lòng đăng nhập');
     let claims: { sub?: string; sid?: string; exp?: number };
     try {
       claims = await this.jwt.verifyAsync(token);
     } catch {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
     }
     if (
       typeof claims.sub !== 'string' || !isUUID(claims.sub) ||
       typeof claims.sid !== 'string' || !isUUID(claims.sid) ||
       typeof claims.exp !== 'number'
-    ) throw new UnauthorizedException();
+    ) throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
 
     // Database failures must propagate to the exception filter, not become 401.
     if (!await this.auth.isSessionActive(claims.sid, claims.sub)) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
     }
     request.user = { id: claims.sub, session_id: claims.sid };
     return true;
