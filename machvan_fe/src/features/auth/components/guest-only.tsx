@@ -17,7 +17,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
 
   if (status === 'loading' || status === 'authenticated') {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+      <div className="text-sm text-slate-500">
         Đang chuyển hướng...
       </div>
     );

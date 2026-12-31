@@ -18,6 +18,15 @@ if (!password || !accountA || !accountB || accountA === accountB)
   });
   try {
     const context = await browser.newContext();
+    for (const [path, destination] of [
+      ['/login', '/auth/login'],
+      ['/products', '/admin/products'],
+      ['/admin', '/admin/products'],
+    ]) {
+      const response = await context.request.get(base + path, { maxRedirects: 0 });
+      assert.ok([307, 308].includes(response.status()));
+      assert.equal(new URL(response.headers().location, base).pathname, destination);
+    }
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     const sku = 'SMOKE-' + randomUUID().slice(0, 8).toUpperCase();
@@ -32,7 +41,7 @@ if (!password || !accountA || !accountB || accountA === accountB)
       await target.getByRole('button', { name: 'Đăng xuất' }).click();
       await target.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor();
     }
-    await page.goto(base + '/login');
+    await page.goto(base + '/auth/login');
     await login(page, accountA);
     await page.getByRole('button', { name: 'Thêm sản phẩm' }).click();
     const dialog = page.getByRole('dialog');
@@ -42,7 +51,7 @@ if (!password || !accountA || !accountB || accountA === accountB)
     await page.getByRole('cell', { name: sku, exact: true }).waitFor();
 
     const second = await context.newPage();
-    await second.goto(base + '/products');
+    await second.goto(base + '/admin/products');
     await second.getByRole('cell', { name: sku, exact: true }).waitFor();
     await logout(page);
     await second.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor();
