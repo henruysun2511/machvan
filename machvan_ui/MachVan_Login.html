@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đăng nhập Mạch Văn</title>
+<meta name="claude:search" content="Mẫu trang đăng nhập hai cột cho hệ thống lưu trữ số: bên trái giới thiệu kèm hình hộp hồ sơ chuyển động theo thao tác nhập, bên phải là form đăng nhập. Nền xanh dương.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#e8eef6;color:#1b2540;font:14px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;display:grid;padding:20px}
+.app{margin:auto;width:100%;max-width:1080px;display:flex;flex-wrap:wrap;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px #081e504d}
+.intro{flex:1 1 440px;background:#2163c6;color:#fff;padding:40px 40px 0;display:flex;flex-direction:column;gap:14px;border-radius:0 0 72px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px}
+h1{margin:18px 0 0;font-size:34px;line-height:1.2;text-wrap:balance}p{margin:0}
+ul{margin:0;padding-left:18px;color:#dbe6ff}
+svg.art{width:100%;max-width:420px;margin:auto auto 0;display:block}
+.fd{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+form{flex:1 1 340px;padding:56px 44px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+h2{margin:0;font-size:26px;color:#174a96}.muted{color:#57627a}
+label{display:grid;gap:5px;font-weight:600}
+input[type=email],input[type=password],input[type=text]{width:100%;height:48px;border:1px solid #dfe5f2;border-radius:12px;padding:0 14px;font:inherit;background:#eef1f8}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+input[aria-invalid=true]{border-color:#b0123b;background:#ffe4e9}
+.err{color:#b0123b;font-weight:600;font-size:12px;min-height:0}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:6px;height:36px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;font-weight:600;background:#fff;color:#174a96;padding:0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.row label{display:flex;gap:8px;align-items:center}
+a{color:#174a96;font-weight:600}
+#go{height:50px;background:#2163c6;color:#fff;font-weight:800}#go:disabled{opacity:.7}
+@media(max-width:760px){body{padding:10px}.intro{padding:24px 24px 0;border-radius:0 0 40px 0}h1{font-size:26px;margin:0}ul{display:none}svg.art{max-width:260px}form{padding:32px 24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.intro{gap:0}.brand{margin-bottom:30px}.intro-copy{max-width:440px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.65px;text-transform:uppercase;color:#c5ddff;display:flex;align-items:center;gap:9px}.eyebrow:before{content:"";width:22px;height:2px;background:#a9d1ff;border-radius:2px}.intro-copy h1{font-size:clamp(28px,3.3vw,38px);line-height:1.2;letter-spacing:-1.4px;margin:12px 0 14px;text-wrap:initial}.intro-copy h1 span{display:block;color:#ffffff}.intro-copy p{font-size:13px;line-height:1.8;color:#e0ecff;max-width:390px}.capabilities{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}.capabilities span{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff36;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:600;color:#f1f6ff}.capabilities svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.intro svg.art{margin-top:auto}@media(max-width:760px){.brand{margin-bottom:20px}.intro-copy h1{font-size:28px}.capabilities{margin-top:14px}}
+</style></head><body>
+<div class="app">
+<section class="intro">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path fill-rule="evenodd" d="M3 4h18v5H3zm1 7h16v9H4zm5 2v2h6v-2z"/></svg>Mạch Văn</div>
+<div class="intro-copy">
+<div class="eyebrow">Nền tảng quản lý lưu trữ số</div>
+<h1>Từ tài liệu giấy<span>đến giá trị số.</span></h1>
+<p>Quản lý dịch vụ số hóa và toàn bộ vòng đời tài liệu lưu trữ, từ tiếp nhận, xử lý đến bàn giao và khai thác.</p>
+<div class="capabilities">
+<span><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v11H4zM4 7V4h7l2 3h7v2"/></svg>Quản lý số hóa</span>
+<span><svg viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>OCR &amp; AI</span>
+<span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Bảo quản &amp; truy vết</span>
+</div></div>
+<svg class="art" viewBox="0 -45 420 285" aria-hidden="true">
+<path d="M70 110h280v30H70z" fill="#a87f48"/>
+<!-- Static folders behind the interactive folders -->
+<g id="static-folders">
+<g transform="rotate(-8 125 145)"><path d="M80 82h55l13 13h65v112H80z" fill="#a9c9ef"/><path d="M95 111h65M95 123h47" stroke="#719bc9" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="rotate(3 220 145)"><path d="M158 72h57l13 13h62v122H158z" fill="#d9e8f9"/><path d="M174 101h76M174 113h54" stroke="#a2bad9" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="rotate(9 300 145)"><path d="M239 86h48l13 13h47v108H239z" fill="#b7d8cd"/><path d="M254 115h67M254 127h43" stroke="#81b3a4" stroke-width="4" stroke-linecap="round"/></g>
+</g>
+<g class="fd" id="f3"><path d="M110 112h70l12 14h120v80H110z" fill="#fff"/><path d="M128 142h120M128 158h90" stroke="#9db7e6" stroke-width="6" stroke-linecap="round"/></g>
+<g class="fd" id="f1"><path d="M92 92h70l12 14h76v100H92z" fill="#fdecc4"/><text x="108" y="125" font-size="12" font-weight="800" fill="#73521e">Email tài khoản</text><text x="108" y="142" font-size="10" fill="#73521e">Nhận diện người dùng</text></g>
+<g class="fd" id="f2"><path d="M130 100h70l12 14h116v90H130z" fill="#ffdfe6"/><text x="145" y="132" font-size="12" font-weight="800" fill="#873d55">Mật khẩu</text><text x="145" y="149" font-size="10" fill="#873d55">Bảo mật thông tin</text></g>
+<path d="M60 140h300l-14 100H74z" fill="#d8b27a"/><rect x="162" y="172" width="96" height="36" rx="6" fill="#fff"/><text id="tag" x="210" y="195" text-anchor="middle" font-size="14" font-weight="800" fill="#1b2540">Đang khóa</text>
+</svg>
+</section>
+<form id="fm" novalidate>
+<div><h2>Đăng nhập</h2><p class="muted">Dùng tài khoản được đơn vị cấp.</p></div>
+<label>Email<input id="em" type="email" autocomplete="username" placeholder="ten@donvi.vn" aria-describedby="e1"><span class="err" id="e1" role="alert"></span></label>
+<label for="pw">Mật khẩu</label>
+<div class="pw" style="margin-top:-11px"><input id="pw" type="password" autocomplete="current-password" aria-describedby="e2"><button type="button" id="eye" aria-pressed="false">Hiện</button></div>
+<span class="err" id="e2" role="alert"></span>
+<div class="row"><label><input type="checkbox"> Ghi nhớ đăng nhập</label><a href="#" id="fg">Quên mật khẩu?</a></div>
+<button id="go">Đăng nhập</button>
+<p class="muted" id="msg" role="status">Chưa có tài khoản? Liên hệ quản trị viên của đơn vị.</p>
+</form>
+</div>
+<script>
+const $=i=>document.getElementById(i),em=$('em'),pw=$('pw');
+const ok=()=>/^\S+@\S+\.\S+$/.test(em.value);
+function lift(){const a=em.value.trim().length>0,b=pw.value.length>0;$('f1').style.transform=`translate(${a?-55:0}px,${a?-100:0}px)`;$('f2').style.transform=`translate(${b?48:0}px,${b?-72:0}px)`;$('tag').textContent=ok()&&b?'Sẵn sàng':'Đang khóa'}
+function check(el,id,msg){$(id).textContent=msg;el.setAttribute('aria-invalid',!!msg);return!msg}
+$('fm').oninput=e=>{if(e.target===em)check(em,'e1','');if(e.target===pw)check(pw,'e2','');lift()};
+$('eye').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('eye').textContent=s?'Ẩn':'Hiện';$('eye').setAttribute('aria-pressed',s)};
+$('fg').onclick=e=>{e.preventDefault();$('msg').textContent='Bản mẫu: chức năng đặt lại mật khẩu chưa được nối.'};
+$('fm').onsubmit=e=>{e.preventDefault();const a=check(em,'e1',ok()?'':'Nhập email đúng dạng, ví dụ ten@donvi.vn.'),b=check(pw,'e2',pw.value?'':'Nhập mật khẩu.');if(!a||!b){(a?pw:em).focus();return}
+const g=$('go');g.disabled=true;g.textContent='Đang kiểm tra…';setTimeout(()=>{g.textContent='Đăng nhập';g.disabled=false;lift();$('msg').textContent='Bản mẫu: form hợp lệ, chưa kết nối hệ thống xác thực.'},900)};
+</script></body></html>

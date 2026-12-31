@@ -1,0 +1,366 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Thư viện thành phần Lưu trữ số</title>
+<meta name="claude:search" content="Thư viện component giao diện cho hệ thống số hóa và lưu trữ tài liệu: empty state, dialog, select, nút, ô nhập, tải tệp, toast, trạng thái tải. Nền trắng, xanh dương. Có thể bấm thử.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Cùng hệ token với màn Kho hồ sơ; mỗi nhóm là một khối trắng trên nền xám xanh */
+:root{--blue:#2163c6;--deep:#174a96;--ink:#1b2540;--muted:#57627a;--soft:#eef1f8;--line:#dfe5f2;--white:#fff;--bg:#f4f6fb;--red:#b0123b;--redbg:#ffe4e9;--green:#065f46;--greenbg:#d1fae5;--amber:#7a4a0a;--amberbg:#fef3c7;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:22px}
+h1{margin:0;font-size:26px;color:var(--deep)}
+.lead{margin:4px 0 0;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump button{border:0;background:var(--white);color:var(--deep);border-radius:99px;padding:8px 14px;font-weight:700}
+section{background:var(--white);border-radius:22px;padding:22px;box-shadow:0 6px 24px rgba(27,37,64,.06);min-width:0}
+h2{margin:0 0 14px;font-size:17px;color:var(--deep)}
+h3{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:700}
+.btn.soft{background:var(--soft);color:var(--deep)}
+.btn.line{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--red)}
+.btn.text{background:none;color:var(--deep);padding:0 10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.field{display:grid;gap:5px;font-weight:600;position:relative;min-width:0}
+.field small{font-weight:400;color:var(--muted)}
+.input,.field select,.field textarea,.trigger{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-weight:400}
+.field textarea{padding:10px 14px;resize:vertical}
+.input[aria-invalid=true]{border-color:var(--red);background:#fff7f8}
+.field .err{color:var(--red)}
+.input:disabled,.field select:disabled{background:var(--soft);color:var(--muted)}
+.trigger{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px rgba(27,37,64,.18);padding:6px;max-height:260px;overflow:auto;font-weight:400}
+.opt{display:flex;gap:10px;align-items:center;width:100%;min-height:38px;border:0;background:none;border-radius:9px;padding:0 10px;text-align:left}
+.opt:hover,.opt:focus-visible{background:var(--soft)}
+.opt[aria-selected=true]{background:#e2ecfd;color:var(--deep);font-weight:700}
+.opt[aria-selected=true]::after{content:"✓";margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:99px;background:#e2ecfd;color:var(--deep);padding:5px 10px;font-weight:700;font-size:12px}
+.check{display:flex;gap:10px;align-items:center;min-height:32px}
+.check input{width:18px;height:18px;accent-color:var(--blue)}
+.switch{appearance:none;width:40px!important;height:22px!important;border-radius:99px;background:#aab3c8;position:relative;cursor:pointer}
+.switch::after{content:"";position:absolute;width:16px;height:16px;top:3px;left:3px;border-radius:50%;background:#fff;transition:left .15s}
+.switch:checked{background:var(--blue)}.switch:checked::after{left:21px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep);box-shadow:0 2px 8px rgba(27,37,64,.12)}
+.tag{display:inline-block;border-radius:99px;padding:4px 11px;font-weight:700;font-size:11px;background:var(--soft);color:#3f4560}
+.empty{border-radius:22px;background:linear-gradient(#f3f6fd,#fff 75%);border:1px solid var(--line);padding:0 18px 22px;text-align:center;display:grid;justify-items:center;gap:8px;align-content:start;overflow:hidden}
+.empty b{font-size:16px}.empty p{margin:0 0 4px;color:var(--muted);max-width:32ch}
+.empty svg{width:100%;max-width:260px;height:auto;margin-top:8px}
+.float{animation:float 3.2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-7px)}}
+.beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{to{transform:translateX(86px)}}
+.blink{animation:blink 1.4s steps(2,start) infinite}@keyframes blink{to{opacity:.2}}
+.look{animation:look 4s ease-in-out infinite}@keyframes look{35%{transform:translate(-40px,6px)}70%{transform:translate(18px,-4px)}}
+dialog{border:0;border-radius:22px;padding:24px;width:min(460px,calc(100% - 32px));background:var(--white);color:var(--ink);color-scheme:light;box-shadow:0 30px 70px rgba(8,30,80,.3)}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(420px,100%);border-radius:22px 0 0 22px}
+dialog::backdrop{background:rgba(15,30,70,.45)}
+dialog h2{color:var(--ink);margin-bottom:6px}
+dialog .foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
+dialog .field{margin-top:14px}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:12px}
+.alert{border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.drop{display:grid;justify-items:center;gap:8px;text-align:center;border:2px dashed #9db7e6;border-radius:18px;background:#f6f9ff;padding:24px}
+.drop.over{background:#e2ecfd;border-color:var(--blue)}
+.file{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--soft);padding:8px 0;overflow-wrap:anywhere}
+progress{width:100%;height:8px;accent-color:var(--blue)}
+.sk{height:14px;border-radius:8px;background:linear-gradient(90deg,#eef1f8 25%,#dde3f1 50%,#eef1f8 75%);background-size:200% 100%;animation:sk 1.4s linear infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);z-index:20}
+.toast button{background:none;border:0;color:#a9c7ff;font-weight:800;min-height:32px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted)}.crumbs a{color:var(--deep)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;min-height:42px;padding:0 14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--deep);border-bottom-color:var(--blue)}
+.panel{padding:14px 2px;color:var(--muted)}
+.pop{position:relative;display:inline-block}
+.pop .menu{right:auto;min-width:210px}
+.tip{position:relative}
+.tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:0;white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:500;visibility:hidden}
+.tip:hover::after,.tip:focus-visible::after{visibility:visible}
+.avatars{display:flex}.avatars span{width:34px;height:34px;border-radius:50%;background:#dbe7fb;color:var(--deep);border:2px solid #fff;display:grid;place-items:center;font-weight:800;font-size:11px;margin-right:-8px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.steps li{flex:1 1 130px;border-top:4px solid var(--line);padding-top:8px;color:var(--muted)}
+.steps li.done{border-color:var(--blue);color:var(--ink)}.steps li.now{border-color:#f59e0b;color:var(--ink);font-weight:800}
+.time{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.time li{position:relative;padding-bottom:14px}.time li::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.time small{display:block;color:var(--muted)}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:700;min-height:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.fc{position:relative;padding-top:16px;display:flex;flex-direction:column}
+.fc::before{content:"";position:absolute;top:0;left:0;width:46%;height:17px;background:var(--c);border-radius:12px 0 0 0;clip-path:polygon(0 0,78% 0,100% 100%,0 100%)}
+.sheet{position:absolute;left:14px;right:14px;top:8px;height:30px;background:#fff;border:1px solid var(--line);border-radius:8px;transform:rotate(-1.5deg);transition:transform .2s}
+.fc:hover .sheet{transform:translateY(-7px) rotate(-3deg)}
+.face{position:relative;flex:1;background:var(--c);color:var(--f);border-radius:0 18px 18px 18px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 12px 24px rgba(27,37,64,.14)}
+.face strong{display:block;font-size:30px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.spark{display:flex;align-items:flex-end;gap:4px;height:36px}.spark i{flex:1;background:rgba(255,255,255,.45);border-radius:3px 3px 0 0}.spark i:last-child{background:#fff}
+.ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--blue) 82%,#d5def0 0);display:grid;place-items:center}.ring::after{content:"82%";width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:11px;font-weight:800}
+.split{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.queue{display:flex;gap:3px;flex-wrap:wrap}.queue i{width:9px;height:12px;border-radius:2px;background:#b7791f}.queue i:nth-child(n+27){background:none;border:1px solid #b7791f}
+.stamp{border:2px solid currentColor;border-radius:8px;padding:3px 10px;font-weight:800;transform:rotate(-5deg);align-self:flex-start}
+.scroll{overflow-x:auto}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted)}
+.pager .row{gap:6px}.pager button{min-width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);font-weight:700}
+.pager button[aria-current]{background:var(--blue);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
+table{width:100%;min-width:640px;border-collapse:collapse;text-align:left}
+th{padding:8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}th button{border:0;background:none;padding:0;font-weight:700}
+td{padding:11px 8px;border-bottom:1px solid var(--soft);white-space:nowrap}
+tbody tr:hover{background:#f6f8fd}
+.cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.cab{grid-template-columns:minmax(0,1fr)}}
+.shelf{margin-bottom:16px}.shelf>span{font-weight:700;font-size:12px}
+.boxes{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:12px 10px 0;border-bottom:10px solid #c4cde2;border-radius:0 0 6px 6px;min-height:150px}
+.box{flex:none;width:52px;height:122px;border:0;border-radius:8px 8px 2px 2px;background:#d8b27a;color:#3d2a0c;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;transition:transform .18s}
+.box:hover{transform:translateY(-6px)}
+.box[aria-pressed=true]{transform:translateY(-10px);background:var(--blue);color:#fff;box-shadow:0 10px 18px rgba(33,99,198,.35)}
+.box em{font-style:normal;background:#fff;color:var(--ink);border-radius:4px;width:100%;font-weight:800;font-size:12px;text-align:center;padding:3px 0}
+.gauge{width:10px;height:48px;border-radius:6px;background:rgba(0,0,0,.18);display:flex;align-items:flex-end;overflow:hidden}.gauge i{width:100%;background:currentColor}
+.box small{font-size:10px;font-weight:700}
+.inside{background:var(--soft);border-radius:18px;padding:16px;min-width:0}
+.tabfile{display:block;width:100%;border:0;text-align:left;background:#fff;border-radius:4px 14px 14px 14px;padding:10px 14px;margin-top:16px;position:relative;box-shadow:0 4px 12px rgba(27,37,64,.08);transition:transform .15s}
+.tabfile::before{content:attr(data-code);position:absolute;left:0;bottom:100%;background:#fff;border-radius:8px 8px 0 0;padding:1px 12px;font-size:11px;font-weight:800;color:var(--deep)}
+.tabfile:hover{transform:translateX(6px)}
+.viewer{background:#2b3552;border-radius:16px;overflow:hidden}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;color:#fff}
+.tools button{min-width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;padding:0 10px}
+.paperbox{height:230px;overflow:auto;display:grid;justify-items:center;padding:16px}
+.paper{width:130px;height:180px;background:#fff;padding:16px 14px;transition:transform .15s;transform-origin:top center}
+.paper i{display:block;height:5px;background:#d5dbe8;margin-bottom:9px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header><h1>Thư viện thành phần</h1><p class="lead">Hệ thống số hóa và lưu trữ tài liệu. Nội dung là ví dụ mẫu.</p></header>
+<div class="jump" aria-label="Đi nhanh"><button data-go="empty">Empty state</button><button data-go="dialog">Dialog</button><button data-go="select">Select</button><button data-go="button">Nút</button><button data-go="form">Ô nhập</button><button data-go="upload">Tải tệp</button><button data-go="feedback">Phản hồi</button><button data-go="nav">Điều hướng</button><button data-go="data">Thẻ</button><button data-go="table">Bảng</button><button data-go="life">Vòng đời</button><button data-go="cabinet">Kệ hộp</button><button data-go="doc">Tài liệu</button></div>
+
+<section id="empty"><h2>Empty state</h2><div class="grid" id="empties" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"></div></section>
+
+<section id="dialog"><h2>Dialog và ngăn trượt</h2><div class="row">
+<button class="btn" data-dlg="d-create">Tạo lô số hóa</button>
+<button class="btn line" data-dlg="d-confirm">Xác nhận chuyển giai đoạn</button>
+<button class="btn danger" data-dlg="d-delete">Đề nghị xét hủy</button>
+<button class="btn soft" data-dlg="d-done">Thông báo thành công</button>
+<button class="btn soft" data-dlg="d-drawer">Ngăn bộ lọc nâng cao</button>
+</div></section>
+
+<section id="select"><h2>Select</h2><div class="grid">
+<div class="field">Select cơ bản<select><option value="">Chọn thời hạn bảo quản</option><option>Vĩnh viễn</option><option>70 năm</option><option>20 năm</option><option>10 năm</option></select></div>
+<div class="field" data-select="one" data-label="Phông lưu trữ" data-options="UBND tỉnh|Sở Nội vụ|Sở Tài chính|Sở Tư pháp"></div>
+<div class="field" data-select="search" data-label="Loại tài liệu (có tìm kiếm)" data-options="Quyết định|Công văn|Báo cáo|Biên bản|Tờ trình|Hợp đồng|Bản vẽ|Kế hoạch"></div>
+<div class="field" data-select="multi" data-label="Trạng thái (chọn nhiều)" data-options="Tiếp nhận|Đang số hóa|Chờ kiểm tra|Đang lưu trữ|Đến hạn"></div>
+<div class="field">Đang vô hiệu<select disabled><option>Kho K1 (đã khóa)</option></select><small>Cần quyền quản lý kho để đổi.</small></div>
+<div><h3>Segmented control</h3><div class="seg" role="group" aria-label="Kiểu hiển thị"><button data-seg aria-pressed="true">Danh sách</button><button data-seg aria-pressed="false">Lưới</button><button data-seg aria-pressed="false">Theo hộp</button></div></div>
+</div></section>
+
+<section id="button"><h2>Nút và nhãn trạng thái</h2><div class="row">
+<button class="btn">Chính</button><button class="btn soft">Phụ</button><button class="btn line">Viền</button><button class="btn text">Dạng chữ</button><button class="btn danger">Nguy hiểm</button><button class="btn" disabled>Vô hiệu</button><button class="btn" disabled><span class="spin" aria-hidden="true"></span>Đang lưu</button>
+</div><div class="row" style="margin-top:14px">
+<span class="tag">Tiếp nhận</span><span class="tag" style="background:#e0f2fe;color:#075985">Đang số hóa</span><span class="tag" style="background:var(--amberbg);color:var(--amber)">Chờ kiểm tra</span><span class="tag" style="background:var(--greenbg);color:var(--green)">Đang lưu trữ</span><span class="tag" style="background:var(--redbg);color:var(--red)">Đến hạn</span>
+</div></section>
+
+<section id="form"><h2>Ô nhập và lựa chọn</h2><div class="grid">
+<label class="field">Mã hồ sơ<input class="input" placeholder="HS-2026-0001"></label>
+<label class="field">Năm hình thành<input class="input" id="yr" inputmode="numeric" value="20x6" aria-invalid="true" aria-describedby="yrmsg"><small class="err" id="yrmsg">Nhập năm gồm 4 chữ số.</small></label>
+<label class="field">Ngày tiếp nhận<input class="input" type="date" value="2026-12-30"></label>
+<label class="field">Trích yếu<textarea rows="3" placeholder="Nội dung chính của hồ sơ"></textarea></label>
+<div><h3>Checkbox</h3><label class="check"><input type="checkbox" checked>Đã đối chiếu bản gốc</label><label class="check"><input type="checkbox">Có chữ ký số</label><h3 style="margin-top:12px">Công tắc</h3><label class="check"><input type="checkbox" class="switch" role="switch" checked>Tự động nhận dạng OCR</label></div>
+<div><h3>Radio</h3><label class="check"><input type="radio" name="s" checked>Thường</label><label class="check"><input type="radio" name="s">Hạn chế</label></div>
+</div></section>
+
+<section id="upload"><h2>Tải tệp số hóa</h2><div class="grid">
+<div class="drop" id="drop"><b>Kéo thả bản quét vào đây</b><span style="color:var(--muted)">PDF, TIFF, JPG</span><button class="btn soft" data-pickfile>Chọn tệp</button><input type="file" id="file" multiple accept=".pdf,.tif,.tiff,.jpg,.jpeg" hidden></div>
+<div><h3>Tiến độ (ví dụ)</h3><div id="files"><div class="file"><span>quyet-toan-2006.pdf</span><span class="tag" style="background:var(--greenbg);color:var(--green)">Hoàn tất</span></div><div class="file"><span>bien-ban-quy-1.tiff</span><span class="tag" style="background:var(--redbg);color:var(--red)">Lỗi: ảnh mờ</span></div></div><p style="margin:12px 0 4px">Đang OCR: 88 / 160 trang</p><progress value="88" max="160" aria-label="Tiến độ OCR"></progress></div>
+</div></section>
+
+<section id="feedback"><h2>Phản hồi và trạng thái tải</h2><div class="grid">
+<div style="display:grid;gap:10px">
+<div class="alert" style="background:#e2ecfd;color:var(--deep)"><b>i</b><span>Lô LO-12 đang chờ kiểm tra chất lượng.</span></div>
+<div class="alert" style="background:var(--greenbg);color:var(--green)"><b>✓</b><span>Đã lưu 24 hồ sơ vào kho K1.</span></div>
+<div class="alert" style="background:var(--amberbg);color:var(--amber)"><b>!</b><span>17 hồ sơ hết thời hạn bảo quản vào 31/12/2026.</span></div>
+<div class="alert" style="background:var(--redbg);color:var(--red)"><b>×</b><span>Không kết nối được máy quét. Kiểm tra cáp rồi thử lại.</span></div>
+<button class="btn" data-toast="Đã chuyển 3 hồ sơ" data-undo>Hiện toast có hoàn tác</button>
+</div>
+<div aria-label="Khung chờ tải bảng" role="img"><h3>Skeleton khi tải bảng</h3><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk"></div><div class="sk" style="width:85%"></div><div class="sk"></div><div class="sk" style="width:65%"></div></div>
+</div></section>
+
+<section id="nav"><h2>Điều hướng</h2><div class="grid">
+<div><h3>Breadcrumbs</h3><nav class="crumbs" aria-label="Đường dẫn"><a href="#nav">Trang chủ</a><span>/</span><a href="#nav">Lưu trữ</a><span>/</span><span aria-current="page">HS-2006-0142</span></nav></div>
+<div><h3>Menu thao tác</h3><div class="pop"><button class="btn soft" id="actBtn" aria-haspopup="true" aria-expanded="false">Thao tác ▾</button><div class="menu" id="actMenu" hidden><button class="opt" data-toast="Đã mở bản xem trước">Xem trước</button><button class="opt" data-toast="Đã tạo phiếu mượn">Tạo phiếu mượn</button><button class="opt" data-dlg="d-confirm">Chuyển giai đoạn</button><button class="opt" data-dlg="d-delete" style="color:var(--red)">Đề nghị xét hủy</button></div></div></div>
+<div><h3>Tooltip</h3><button class="btn line tip" data-tip="Nhận dạng chữ trong ảnh quét">OCR là gì?</button></div>
+</div>
+<div style="margin-top:18px"><h3>Tabs</h3><div class="tabs" role="tablist" aria-label="Chi tiết hồ sơ"><button role="tab" id="tab0" aria-controls="panel" aria-selected="true">Thông tin</button><button role="tab" id="tab1" aria-controls="panel" aria-selected="false" tabindex="-1">Tệp đính kèm</button><button role="tab" id="tab2" aria-controls="panel" aria-selected="false" tabindex="-1">Lịch sử</button></div><div class="panel" id="panel" role="tabpanel" aria-labelledby="tab0">Trích yếu, phông, thời hạn và độ mật của hồ sơ.</div></div>
+</section>
+
+<section id="data"><h2>Thẻ số liệu</h2>
+<div class="cards">
+<div class="fc" style="--c:#2163c6;--f:#fff"><span class="sheet"></span><div class="face"><div>Hồ sơ đang lưu<strong>12.480</strong></div><div class="spark" role="img" aria-label="Số hồ sơ tăng trong 8 tháng gần đây"><i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:68%"></i><i style="height:100%"></i></div></div></div>
+<div class="fc" style="--c:#e8eefc;--f:#1b2540"><span class="sheet"></span><div class="face"><div>Trang đã OCR<strong>386.200</strong></div><div class="split"><span>trên 471.000 trang đã quét</span><span class="ring" aria-hidden="true"></span></div></div></div>
+<div class="fc" style="--c:#fdecc4;--f:#4d2f05"><span class="sheet"></span><div class="face"><div>Chờ kiểm tra<strong>38</strong></div><div><div class="queue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>12 hồ sơ đã chờ quá 3 ngày</small></div></div></div>
+<div class="fc" style="--c:#ffdfe6;--f:#8f0c2e"><span class="sheet"></span><div class="face"><div>Đến hạn bảo quản<strong>17</strong></div><div class="split"><span class="stamp">31/12/2026</span><button class="btn danger" data-toast="Đã mở danh sách đến hạn">Xét ngay</button></div></div></div>
+</div></section>
+
+<section id="table"><h2>Bảng hồ sơ</h2>
+<div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Lọc theo phông" id="fonds"></div></div>
+<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Hồ sơ</th><th id="thEnd" aria-sort="none"><button data-sort="end">Thời hạn ↕</button></th><th id="thPages" aria-sort="none"><button data-sort="pages">Số trang ↕</button></th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="pager"><span id="info" aria-live="polite"></span><div class="row" id="pages"></div></div>
+</section>
+
+<section id="life"><h2>Vòng đời tài liệu</h2>
+<h3>Stepper</h3><ol class="steps"><li class="done">Tiếp nhận</li><li class="done">Số hóa và OCR</li><li class="now" aria-current="step">Kiểm tra</li><li>Lưu trữ</li><li>Xét hạn</li></ol>
+<div class="grid" style="margin-top:20px">
+<div><h3>Lịch sử thao tác</h3><ul class="time"><li>Gửi kiểm tra chất lượng<small>30/12/2026 09:15 · ML</small></li><li>Hoàn tất quét 214 trang<small>29/12/2026 16:40 · TH</small></li><li>Tiếp nhận hồ sơ<small>28/12/2026 08:05 · QA</small></li></ul></div>
+<div><h3>Accordion</h3><details><summary>Khi nào hồ sơ được xét hủy?</summary><p>Khi hết thời hạn bảo quản và được hội đồng phê duyệt theo quy định đang áp dụng.</p></details><details><summary>Ai được xem hồ sơ hạn chế?</summary><p>Người dùng được quản trị viên cấp quyền.</p></details></div>
+</div></section>
+
+<section id="cabinet"><h2>Cây phân loại dạng kệ hộp</h2>
+<nav class="crumbs" aria-label="Vị trí đang xem" id="path" style="margin-bottom:12px"></nav>
+<div class="cab"><div id="shelves" style="min-width:0"></div><div class="inside" id="inside" aria-live="polite"></div></div>
+</section>
+
+<section id="doc"><h2>Trình xem bản quét</h2><div class="viewer"><div class="tools"><button data-zoom="-1" aria-label="Thu nhỏ">−</button><span id="zoomText">100%</span><button data-zoom="1" aria-label="Phóng to">+</button><button id="rotate">Xoay</button><span style="margin-left:auto">Trang <span id="pg">1</span> / 214</span><button data-pg="-1" aria-label="Trang trước">‹</button><button data-pg="1" aria-label="Trang sau">›</button></div><div class="paperbox"><div class="paper" id="paper" aria-label="Trang quét minh họa" role="img"><i style="width:60%;margin-inline:auto"></i><i></i><i></i><i style="width:80%"></i><i></i><i></i><i style="width:45%"></i></div></div></div></section>
+</div>
+
+<dialog id="d-create" aria-labelledby="t1"><form id="createForm" novalidate><h2 id="t1">Tạo lô số hóa</h2>
+<label class="field">Tên lô<input class="input" id="batch" placeholder="Ví dụ: Quyết toán 2006"><small class="err" id="batchErr" hidden>Nhập tên lô để tiếp tục.</small></label>
+<label class="field">Phông lưu trữ<select><option>Sở Tài chính</option><option>Sở Nội vụ</option><option>UBND tỉnh</option></select></label>
+<div class="foot"><button type="button" class="btn line" data-close>Hủy</button><button class="btn">Tạo lô</button></div></form></dialog>
+
+<dialog id="d-confirm" aria-labelledby="t2"><div class="ic" style="background:#e2ecfd;color:var(--deep)">→</div><h2 id="t2">Chuyển 3 hồ sơ sang “Đang lưu trữ”?</h2><div>Hồ sơ sẽ được ghi nhận vị trí kho và bắt đầu tính thời hạn theo quy định đang áp dụng.</div><div class="foot"><button class="btn line" data-close>Hủy</button><button class="btn" data-close data-toast="Đã chuyển 3 hồ sơ">Chuyển giai đoạn</button></div></dialog>
+
+<dialog id="d-delete" aria-labelledby="t3"><div class="ic" style="background:var(--redbg);color:var(--red)">!</div><h2 id="t3">Đề nghị xét hủy 2 hồ sơ?</h2><div>Hồ sơ được gửi tới hội đồng xét hủy và chưa bị xóa.</div><label class="field">Gõ XÉT HỦY để xác nhận<input class="input" id="confirmText" autocomplete="off"></label><div class="foot"><button class="btn line" data-close>Giữ lại</button><button class="btn danger" id="confirmDel" disabled data-close data-toast="Đã gửi đề nghị xét hủy">Gửi đề nghị</button></div></dialog>
+
+<dialog id="d-done" aria-labelledby="t4"><div class="ic" style="background:var(--greenbg);color:var(--green)">✓</div><h2 id="t4">Đã số hóa xong lô LO-12</h2><div>214 trang đã qua OCR và sẵn sàng kiểm tra.</div><div class="foot"><button class="btn" data-close>Đóng</button></div></dialog>
+
+<dialog id="d-drawer" class="drawer" aria-labelledby="t5"><h2 id="t5">Bộ lọc nâng cao</h2><label class="field">Từ ngày<input class="input" type="date"></label><label class="field">Đến ngày<input class="input" type="date"></label><label class="field">Người phụ trách<input class="input" placeholder="Họ tên"></label><div class="foot"><button class="btn line" data-close>Đóng</button><button class="btn" data-close data-toast="Đã áp dụng bộ lọc">Áp dụng</button></div></dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="undo">Hoàn tác</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const svg=body=>`<svg viewBox="0 0 240 160" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="120" cy="142" rx="92" ry="9" fill="#e3e9f7"/>${body}</svg>`;
+const paper=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect width="40" height="52" rx="5" fill="#fff" stroke="#9db7e6" stroke-width="2"/><path d="M9 14h22M9 24h22M9 34h13" stroke="#c4d3ee" stroke-width="3" fill="none"/></g>`;
+const SCENES=[
+// kệ trống, một chỗ chờ chiếc hộp đầu tiên
+svg(`<path d="M30 132h180" stroke="#aab8d8" stroke-width="8"/><rect x="44" y="62" width="40" height="66" rx="6" fill="none" stroke="#9db7e6" stroke-width="2" stroke-dasharray="6 6"/><rect x="156" y="62" width="40" height="66" rx="6" fill="none" stroke="#9db7e6" stroke-width="2" stroke-dasharray="6 6"/><g class="float"><rect x="98" y="40" width="44" height="72" rx="7" fill="#d8b27a"/><rect x="106" y="50" width="28" height="18" rx="4" fill="#fff"/><path d="M120 54v10M115 59h10" stroke="#2163c6" stroke-width="3"/><circle cx="120" cy="92" r="6" fill="#8a6531"/></g>`),
+// kính lúp đi tìm giữa các bìa
+svg(`${paper(46,66,-12)}${paper(100,58,3)}${paper(154,68,13)}<g class="look"><circle cx="138" cy="70" r="28" fill="#dbe9ff" fill-opacity=".75" stroke="#2163c6" stroke-width="7"/><path d="M158 91l24 24" stroke="#174a96" stroke-width="11"/><path d="M130 63c0-9 17-10 16 0 0 6-8 6-8 13M138 84v1" stroke="#174a96" stroke-width="5" fill="none"/></g>`),
+// khay đã sạch, đóng dấu hoàn tất
+svg(`<path d="M52 100l14-28h108l14 28v32H52z" fill="#fff" stroke="#9db7e6" stroke-width="3"/><path d="M52 100h42l8 14h36l8-14h42v32H52z" fill="#dbe7fb"/><g class="float"><circle cx="120" cy="52" r="32" fill="#d1fae5" stroke="#0f8a66" stroke-width="3" stroke-dasharray="7 5"/><path d="M105 53l11 11 21-23" stroke="#065f46" stroke-width="7" fill="none"/></g><path d="M58 44l6 6M182 40l-7 7M190 72h-9M50 74h9" stroke="#f59e0b" stroke-width="4"/>`),
+// dây cáp bị đứt
+svg(`<path d="M20 112c28 0 20-40 54-40h14" stroke="#57627a" stroke-width="6" fill="none"/><rect x="86" y="58" width="22" height="28" rx="6" fill="#174a96"/><path d="M108 66h10M108 78h10" stroke="#174a96" stroke-width="5"/><path d="M220 112c-28 0-20-40-54-40h-12" stroke="#57627a" stroke-width="6" fill="none"/><rect x="134" y="58" width="22" height="28" rx="6" fill="#b0123b"/><g class="blink" stroke="#f59e0b" stroke-width="4" fill="none"><path d="M126 52l-4-16M134 56l12-12M126 92l-3 16M134 90l11 11"/></g>`),
+// bìa hồ sơ khóa dây
+svg(`<path d="M58 50a8 8 0 018-8h36l12 14h60a8 8 0 018 8v62a8 8 0 01-8 8H66a8 8 0 01-8-8z" fill="#2163c6"/><path d="M58 76l124 40M182 76L58 116" stroke="#c9d4ea" stroke-width="6" stroke-dasharray="3 9"/><g class="float"><path d="M106 88V76a14 14 0 0128 0v12" stroke="#b7791f" stroke-width="7" fill="none"/><rect x="96" y="86" width="48" height="38" rx="9" fill="#fbbf24"/><circle cx="120" cy="101" r="5" fill="#4d2f05"/><path d="M120 103v10" stroke="#4d2f05" stroke-width="4"/></g>`),
+// máy quét đang chờ trang giấy
+svg(`<g class="float">${paper(100,14,0)}</g><path d="M120 70v12M112 76l8 8 8-8" stroke="#2163c6" stroke-width="4" fill="none"/><rect x="50" y="90" width="140" height="42" rx="12" fill="#fff" stroke="#174a96" stroke-width="3"/><rect x="66" y="98" width="108" height="12" rx="6" fill="#dbe7fb"/><rect class="beam" x="68" y="94" width="18" height="20" rx="4" fill="#38bdf8" fill-opacity=".8"/><circle class="blink" cx="174" cy="121" r="4" fill="#10b981"/><path d="M66 121h36" stroke="#9db7e6" stroke-width="4"/>`)
+];
+$('empties').innerHTML=[
+['Kệ còn trống','Chiếc hộp đầu tiên đang chờ bạn. Tạo lô số hóa để đưa tài liệu vào kho.','Tạo lô số hóa','btn','d-create'],
+['Lục khắp kho mà chưa thấy','Thử từ khóa ngắn hơn hoặc bỏ bớt điều kiện lọc.','Xóa bộ lọc','btn soft'],
+['Sạch khay rồi!','Không còn hồ sơ chờ kiểm tra. Lô mới quét xong sẽ xuất hiện ở đây.','Xem lô đã duyệt','btn line'],
+['Đứt kết nối','Không tải được danh sách. Kiểm tra mạng rồi thử lại.','Thử lại','btn'],
+['Ngăn này có khóa','Phông ở chế độ hạn chế. Gửi yêu cầu tới quản trị viên để được mở.','Yêu cầu quyền','btn soft'],
+['Máy quét đang đợi','Hồ sơ chưa có bản số. Tải bản quét lên để bắt đầu nhận dạng OCR.','Tải bản quét','btn line']
+].map(([t,p,a,c,dlg],i)=>`<div class="empty">${SCENES[i]}<b>${t}</b><p>${p}</p><button class="${c}" ${dlg?`data-dlg="${dlg}"`:`data-toast="Ví dụ: ${a}"`}>${a}</button></div>`).join('');
+
+document.querySelectorAll('[data-select]').forEach((el,n)=>{
+ const type=el.dataset.select,opts=el.dataset.options.split('|'),sel=new Set(),multi=type==='multi';
+ el.innerHTML=`<span id="l${n}">${el.dataset.label}</span><button type="button" class="trigger" aria-haspopup="listbox" aria-expanded="false" aria-describedby="l${n}"><span class="val">Chọn…</span><span aria-hidden="true">▾</span></button><div class="menu" hidden>${type==='search'?'<input class="input" placeholder="Tìm loại…" aria-label="Tìm trong danh sách">':''}<div role="listbox" aria-labelledby="l${n}" ${multi?'aria-multiselectable="true"':''}>${opts.map(o=>`<button type="button" class="opt" role="option" aria-selected="false">${o}</button>`).join('')}</div><small class="none" hidden>Không có kết quả</small></div><div class="chips"></div>`;
+ const t=el.querySelector('.trigger'),m=el.querySelector('.menu'),all=[...el.querySelectorAll('.opt')],search=m.querySelector('input');
+ const open=v=>{m.hidden=!v;t.setAttribute('aria-expanded',v);if(v)(search||all[0]).focus()};
+ const paint=()=>{all.forEach(o=>o.setAttribute('aria-selected',sel.has(o.textContent)));el.querySelector('.val').textContent=sel.size?(multi?`Đã chọn ${sel.size}`:[...sel][0]):'Chọn…';el.querySelector('.chips').innerHTML=multi?[...sel].map(v=>`<button type="button" class="chip" aria-label="Bỏ ${v}">${v} ×</button>`).join(''):''};
+ t.onclick=()=>open(m.hidden);
+ all.forEach(o=>o.onclick=()=>{const v=o.textContent;if(!multi){sel.clear();sel.add(v);open(false);t.focus()}else sel.has(v)?sel.delete(v):sel.add(v);paint()});
+ el.querySelector('.chips').onclick=e=>{const c=e.target.closest('.chip');if(c){sel.delete(c.textContent.slice(0,-2));paint()}};
+ if(search)search.oninput=()=>{const q=search.value.toLowerCase();all.forEach(o=>o.hidden=!o.textContent.toLowerCase().includes(q));m.querySelector('.none').hidden=all.some(o=>!o.hidden)};
+ el.onkeydown=e=>{if(e.key==='Escape'&&!m.hidden){open(false);t.focus()}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!m.hidden){e.preventDefault();const v=all.filter(o=>!o.hidden);if(!v.length)return;let i=v.indexOf(document.activeElement);i=e.key==='ArrowDown'?(i+1)%v.length:(i<=0?v.length:i)-1;v[i].focus()}};
+ document.addEventListener('pointerdown',e=>{if(!el.contains(e.target))open(false)});
+});
+
+let timer;
+function toast(text,undo){$('toastText').textContent=text;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4000)}
+$('undo').onclick=()=>toast('Đã hoàn tác');
+document.addEventListener('click',e=>{
+ if(e.target.tagName==='DIALOG')return e.target.close();
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go)$(b.dataset.go).scrollIntoView({behavior:'smooth'});
+ if(b.dataset.dlg){const d=$(b.dataset.dlg);d.querySelectorAll('input').forEach(i=>i.value='');$('confirmDel').disabled=true;$('batchErr').hidden=true;$('batch').removeAttribute('aria-invalid');d.showModal()}
+ if('close' in b.dataset)b.closest('dialog').close();
+ if(b.dataset.toast)toast(b.dataset.toast,'undo' in b.dataset);
+ if('seg' in b.dataset)b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if('pickfile' in b.dataset)$('file').click();
+});
+$('createForm').onsubmit=e=>{e.preventDefault();const ok=$('batch').value.trim();$('batchErr').hidden=!!ok;$('batch').setAttribute('aria-invalid',!ok);if(ok){$('d-create').close();toast('Đã tạo lô “'+ok+'”')}};
+$('confirmText').oninput=e=>$('confirmDel').disabled=e.target.value.trim().normalize().toUpperCase()!=='XÉT HỦY';
+$('yr').oninput=e=>{const ok=/^\d{4}$/.test(e.target.value);e.target.setAttribute('aria-invalid',!ok);$('yrmsg').hidden=ok};
+const add=list=>[...list].forEach(f=>{const r=document.createElement('div');r.className='file';const a=document.createElement('span');a.textContent=f.name;const b=document.createElement('span');b.className='tag';b.textContent='Đã chọn';r.append(a,b);$('files').prepend(r)});
+$('file').onchange=e=>add(e.target.files);
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add(e.dataTransfer.files)};
+
+const act=$('actBtn'),menu=$('actMenu');
+const showMenu=v=>{menu.hidden=!v;act.setAttribute('aria-expanded',v)};
+act.onclick=()=>showMenu(menu.hidden);
+document.addEventListener('pointerdown',e=>{if(!act.parentNode.contains(e.target))showMenu(false)});
+menu.addEventListener('click',()=>showMenu(false));
+act.parentNode.onkeydown=e=>{if(e.key==='Escape'){showMenu(false);act.focus()}};
+
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const texts=['Trích yếu, phông, thời hạn và độ mật của hồ sơ.','quyet-toan-2006.pdf · 214 trang','Ba thao tác gần nhất, mới nhất ở trên.'];
+const pick=i=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});$('panel').textContent=texts[i];$('panel').setAttribute('aria-labelledby','tab'+i)};
+tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=(i+d+3)%3;pick(n);tabs[n].focus()}}});
+
+const NAMES=['Quyết toán ngân sách','Bổ nhiệm cán bộ','Quy hoạch sử dụng đất','Đầu tư công','Khen thưởng thi đua','Báo cáo kinh tế xã hội','Xây dựng trụ sở'];
+const FOND=[['Sở Tài chính','#2163c6','TH'],['Sở Nội vụ','#7c4dbe','ML'],['UBND tỉnh','#0f766e','QA']];
+const recs=Array.from({length:14},(_,i)=>{const term=[20,70,0,10][i%4],year=term===10?[2016,2019,2021][i%3]:term===20?(i%8?2012:2006):2004+(i*3)%18;return{code:'HS-'+year+'-'+String(142+i).padStart(4,'0'),name:NAMES[i%7]+' '+year,f:i%3,year,term,end:term?year+term:9999,pages:30+(i*53)%240}});
+let page=1,key='',dir=1,fond=-1;
+function table(){
+ let list=recs.filter(r=>fond<0||r.f===fond);
+ if(key)list=[...list].sort((a,b)=>(a[key]-b[key])*dir);
+ const n=Math.max(1,Math.ceil(list.length/5));page=Math.min(page,n);
+ $('fonds').innerHTML=['Tất cả',...FOND.map(f=>f[0])].map((t,i)=>`<button data-fond="${i-1}" aria-pressed="${fond===i-1}">${t}</button>`).join('');
+ $('tbody').innerHTML=list.slice((page-1)*5,page*5).map(r=>{const due=r.term&&r.end<=2026;return `<tr><td><b>${r.name}</b><div style="font-size:11px;color:var(--muted)">${r.code} · ${FOND[r.f][0]}</div></td>
+<td>${r.term?r.term+' năm':'Vĩnh viễn'}</td><td>${r.pages}</td>
+<td><span class="tag" style="background:var(--${due?'redbg':'greenbg'});color:var(--${due?'red':'green'})">${due?'Đến hạn':'Đang lưu trữ'}</span></td>
+<td><button class="btn text" data-toast="Đã mở ${r.code}">Xem</button></td></tr>`}).join('');
+ $('info').textContent=`${(page-1)*5+1}–${Math.min(page*5,list.length)} trong ${list.length} hồ sơ mẫu`;
+ $('pages').innerHTML=[['‹',page-1,'Trang trước'],...Array.from({length:n},(_,i)=>[i+1,i+1]),['›',page+1,'Trang sau']].map(([l,v,a])=>`<button data-page="${v}" ${a?`aria-label="${a}"`:''} ${l===page?'aria-current="page"':''} ${v<1||v>n?'disabled':''}>${l}</button>`).join('');
+}
+$('table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.page)page=+d.page;
+ else if(d.fond){fond=+d.fond;page=1}
+ else if(d.sort){dir=key===d.sort?-dir:1;key=d.sort;page=1;['end','pages'].forEach(k=>$(k==='end'?'thEnd':'thPages').setAttribute('aria-sort',k!==key?'none':dir>0?'ascending':'descending'))}
+ else return;
+ table();
+});
+table();
+
+const SHELVES=[['Mục lục 01 · Ngân sách',[[12,90],[13,70],[14,45],[15,100],[16,20]]],['Mục lục 02 · Đầu tư',[[21,60],[22,85],[23,0]]]];
+let box=12,shelf=0;
+function cabinet(){
+ $('shelves').innerHTML=SHELVES.map(([name,bs],i)=>`<div class="shelf"><span>${name}</span><div class="boxes">${bs.map(([no,full])=>`<button class="box" data-box="${no}" data-shelf="${i}" aria-pressed="${box===no}" aria-label="Hộp ${no}, đầy ${full}%"><em>${no}</em><span class="gauge"><i style="height:${full}%"></i></span><small>${full}%</small></button>`).join('')}</div></div>`).join('');
+ const full=SHELVES[shelf][1].find(b=>b[0]===box)[1],count=Math.ceil(full/25);
+ $('path').innerHTML=`<span>Phông Sở Tài chính</span><span>›</span><span>${SHELVES[shelf][0]}</span><span>›</span><b>Hộp ${box}</b>`;
+ $('inside').innerHTML=`<b style="font-size:15px">Hộp ${box}</b><div style="color:var(--muted)">${count?count+' hồ sơ mẫu':'Hộp trống'}</div>`+Array.from({length:count},(_,i)=>{const c=`HS-2006-${box}${i+1}`;return `<button class="tabfile" data-code="${c}" data-toast="Đã mở ${c}"><b>${NAMES[(box+i)%7]}</b><br><small style="color:var(--muted)">${40+(box*7+i*31)%180} trang</small></button>`}).join('')+(count?'':'<p>Kéo hồ sơ vào hộp này khi sắp xếp kho.</p>');
+}
+$('shelves').onclick=e=>{const b=e.target.closest('.box');if(b){box=+b.dataset.box;shelf=+b.dataset.shelf;cabinet();document.querySelector(`[data-box="${box}"]`).focus()}};
+cabinet();
+
+let zoom=100,deg=0,pg=1;
+const view=()=>{$('paper').style.transform=`scale(${zoom/100}) rotate(${deg}deg)`;$('zoomText').textContent=zoom+'%';$('pg').textContent=pg};
+document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=Math.min(200,Math.max(50,zoom+25*b.dataset.zoom));view()});
+document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{pg=Math.min(214,Math.max(1,pg+ +b.dataset.pg));view()});
+$('rotate').onclick=()=>{deg+=90;view()};
+</script>
+
+</body></html>

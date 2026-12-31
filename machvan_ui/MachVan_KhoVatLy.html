@@ -1,0 +1,223 @@
+<!doctype html>
+<!--
+  Ba tầng giao diện: mục lớn (sidebar) → hộp menu con (bìa hồ sơ) → bảng.
+  Ba tầng đi sâu (s.v): 0 = danh sách kho (tòa nhà), 1 = mặt bằng các khu trong kho, 2 = trang khu vực (giá, ngăn, hộp).
+  sitePage(): cửa sổ sáng đèn theo tỷ lệ chỗ đã dùng. floorPage(): mỗi khu là một nền có giá và hộp đúng số lượng (vẽ tối đa 4 giá, 3 ngăn, 6 hộp).
+-->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quản lý kho vật lý</title>
+<meta name="claude:search" content="Trang quản lý kho lưu trữ hồ sơ giấy theo cấp kho, khu vực, giá, ngăn, hộp và hồ sơ. Xem giá kệ trực quan, tìm vị trí, thêm mới, chuyển hộp, ghi mượn trả. Nền xanh dương, dữ liệu mẫu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--blue:#2163c6;--deep:#174a96;--ink:#1b2540;--muted:#57627a;--soft:#eef1f8;--line:#dfe5f2;--white:#fff;--red:#b0123b;--redbg:#ffe4e9;--green:#065f46;--greenbg:#d1fae5;--amber:#7a4a0a;--amberbg:#fef3c7;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--blue);color:var(--ink);font:13px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.app{background:var(--white);border-radius:28px;overflow:hidden;box-shadow:0 30px 60px rgba(8,30,80,.3);max-width:1500px;margin:0 auto;min-height:860px;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 24px}
+.brand{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:800;color:var(--deep);width:206px}
+#q{flex:1 1 220px;max-width:440px;min-width:0;height:44px;border:0;border-radius:99px;background:var(--soft);padding:0 20px}
+.user{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.body{display:flex;flex-wrap:wrap;flex:1}
+nav.side{flex:1 0 232px;background:var(--blue);color:#fff;border-radius:0 56px 0 0;padding:26px 14px 22px;display:flex;flex-direction:column;gap:6px}
+.new{height:44px;margin:0 6px 16px;border-radius:99px;background:#fff;color:var(--deep);font-weight:800;box-shadow:0 8px 18px rgba(8,30,80,.25)}
+.item{display:flex;gap:14px;align-items:center;text-align:left;min-height:48px;padding:0 14px;border-radius:14px;width:100%;color:#fff;font-size:14px;font-weight:600}
+.item:hover{background:var(--deep)}.item[aria-current]{background:#fff;color:var(--deep);font-weight:800}
+.store{margin-top:auto;padding:16px 10px 0;border-top:1px solid rgba(255,255,255,.3)}
+.bar{height:4px;border-radius:9px;background:rgba(255,255,255,.35);margin:8px 0}.bar i{display:block;width:40%;height:4px;border-radius:9px;background:#fff}
+main{flex:999 1 620px;min-width:0;padding:10px 26px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:24px;font-weight:800;color:var(--deep);text-wrap:balance}h2{margin:0;font-size:17px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted)}.crumbs a{color:var(--deep)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+.btn.soft{background:var(--soft);color:var(--deep)}.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:var(--red)}.btn.text{background:none;color:var(--deep);padding:0 8px;min-height:36px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.fc{position:relative;padding-top:16px;display:flex;flex-direction:column;text-align:left;text-decoration:none}
+.fc::before{content:"";position:absolute;top:0;left:0;width:46%;height:17px;background:var(--c);border-radius:12px 0 0 0;clip-path:polygon(0 0,78% 0,100% 100%,0 100%)}
+.sheet{position:absolute;left:14px;right:14px;top:8px;height:30px;background:#fff;border:1px solid var(--line);border-radius:8px;transform:rotate(-1.5deg);transition:transform .2s}
+a.fc:hover .sheet{transform:translateY(-8px) rotate(-3deg)}
+.face{position:relative;flex:1;background:var(--c);color:var(--f);border-radius:0 18px 18px 18px;padding:18px;min-height:156px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 12px 24px rgba(27,37,64,.14)}
+.face b{font-size:16px}.face strong{font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.split{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filters>*{flex:0 1 210px;min-width:150px}
+.filters input,.field input,.field select,.trigger{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px}
+.filters>.btn{flex:none;min-width:0}
+.dd{position:relative}
+.trigger{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px rgba(27,37,64,.18);padding:6px}
+.opt{display:flex;width:100%;min-height:36px;align-items:center;border-radius:9px;padding:0 10px;text-align:left}
+.opt:hover{background:var(--soft)}.opt[aria-selected=true]{background:#e2ecfd;color:var(--deep);font-weight:700}
+.sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-radius:14px;background:var(--deep);color:#fff}
+.sel strong{margin-right:auto}.sel button{min-height:36px;padding:0 12px;border-radius:99px;background:#fff;color:var(--deep);font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:640px;border-collapse:collapse;text-align:left;font-size:13px}
+th{padding:8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.name{white-space:normal;min-width:240px}tbody tr:hover{background:#f6f8fd}
+td input,th input{width:17px;height:17px;accent-color:var(--blue)}
+.sub{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;padding:4px 11px;border-radius:99px;font-weight:700;font-size:11px;background:var(--soft);color:#3f4560}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;color:var(--muted)}
+.pager .row{gap:6px}.pager button{min-width:36px;height:36px;border-radius:50%;background:var(--soft);font-weight:700}
+.pager button[aria-current]{background:var(--blue);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
+.empty{border-radius:22px;background:linear-gradient(#f3f6fd,#fff 75%);border:1px solid var(--line);padding:0 18px 24px;text-align:center;display:grid;justify-items:center;gap:8px}
+.empty b{font-size:16px}.empty p{margin:0 0 4px;color:var(--muted);max-width:36ch}
+.empty svg{width:100%;max-width:260px;height:auto;margin-top:8px}
+.float{animation:float 3.2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-7px)}}
+.beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{to{transform:translateX(86px)}}
+.blink{animation:blink 1.4s steps(2,start) infinite}@keyframes blink{to{opacity:.2}}
+.look{animation:look 4s ease-in-out infinite}@keyframes look{35%{transform:translate(-40px,6px)}70%{transform:translate(18px,-4px)}}
+.shelf{margin-bottom:14px}.shelf>span{font-weight:700;font-size:12px}
+.boxes{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:12px 10px 0;border-bottom:10px solid #c4cde2;border-radius:0 0 6px 6px;min-height:150px}
+.box{flex:none;width:54px;height:122px;border-radius:8px 8px 2px 2px;background:#d8b27a;color:#3d2a0c;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;transition:transform .18s}
+.box:hover{transform:translateY(-6px)}.box[aria-pressed=true]{transform:translateY(-10px);background:var(--blue);color:#fff}
+.box em{font-style:normal;background:#fff;color:var(--ink);border-radius:4px;width:100%;font-weight:800;text-align:center;padding:3px 0}
+.box small{font-weight:700;font-size:10px}
+.gauge{width:10px;height:48px;border-radius:6px;background:rgba(0,0,0,.18);display:flex;align-items:flex-end;overflow:hidden}.gauge i{width:100%;background:currentColor}
+dialog{border:0;border-radius:22px;padding:24px;width:min(460px,calc(100% - 32px));background:#fff;color:var(--ink);box-shadow:0 30px 70px rgba(8,30,80,.3)}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(430px,100%);border-radius:22px 0 0 22px}
+dialog::backdrop{background:rgba(15,30,70,.45)}
+dialog .foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
+.field{display:grid;gap:5px;font-weight:600;margin-top:14px}.err{color:var(--red)}
+dl{display:grid;grid-template-columns:120px 1fr;gap:8px;margin:14px 0}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.steps{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.steps li{border-left:4px solid var(--line);padding-left:10px;color:var(--muted)}
+.steps li.done{border-color:var(--blue);color:var(--ink)}.steps li.now{border-color:#f59e0b;color:var(--ink);font-weight:800}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;max-width:calc(100% - 32px);z-index:20}
+@media(max-width:700px){nav.side{border-radius:0;flex-direction:row;flex-wrap:wrap;padding:12px}.item{width:auto;min-height:40px}.store{display:none}.new{margin:0;padding:0 16px}main{padding:14px}.user span:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.map{background:linear-gradient(#f3f6fd,#fff);border:1px solid var(--line);border-radius:22px;overflow-x:auto}.map svg{display:block;min-width:100%;height:250px}
+.rk{cursor:pointer;transition:transform .2s}.rk:hover,.rk:focus-visible{transform:translateY(-6px)}
+.lid{height:34px;background:#c99f62;border-radius:10px 10px 2px 2px;transform-origin:left bottom;animation:lid .6s ease forwards}@keyframes lid{to{transform:rotate(-9deg) translateY(-8px)}}
+.crate{background:#d8b27a;border-radius:4px 4px 14px 14px;padding:14px 12px;color:#3d2a0c}
+.pair{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:22px}.pair>div{flex:1 1 280px;min-width:0}.info{border:1px solid var(--line);border-radius:18px;padding:18px}
+.file{display:block;width:100%;text-align:left;background:#fff;border-radius:0 12px 12px 12px;padding:10px 12px;margin-top:24px;position:relative;color:var(--ink);animation:up .35s both}
+.file::before{content:attr(data-m);position:absolute;bottom:100%;left:0;background:#fff;border-radius:8px 8px 0 0;padding:1px 12px;font-weight:800;font-size:11px}
+.file:nth-child(3n+2)::before{left:28%}.file:nth-child(3n)::before{left:56%}.file b{display:block}.file[aria-pressed=true]{outline:3px solid var(--blue)}@keyframes up{from{transform:translateY(20px);opacity:0}}
+
+.enter{animation:enter .45s cubic-bezier(.2,.8,.3,1)}@keyframes enter{from{opacity:0;transform:scale(.95)}}
+.crumbs button{padding:0;color:var(--deep);font-weight:700;text-decoration:underline}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.bld{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;transition:transform .2s,box-shadow .2s}
+.bld:hover,.bld:focus-visible{transform:translateY(-6px);box-shadow:0 20px 40px rgba(27,37,64,.16)}
+.bld svg{display:block;width:100%;height:230px;background:linear-gradient(#dcebff,#f6f9ff)}
+.bld .house{transition:transform .25s}.bld:hover .house{transform:translateY(-5px)}
+.bld .meta{display:grid;gap:8px;padding:16px 18px}.bld b{font-size:17px;color:var(--deep)}
+.meter{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.bld.add{align-items:center;justify-content:center;gap:10px;min-height:320px;border:2px dashed #b9c6e2;color:var(--deep);font-weight:800;background:#f8faff}.bld.add span{font-size:40px;line-height:1}
+.floor{border:1px solid var(--line);border-radius:22px;background:linear-gradient(#f3f6fd,#fff);padding:10px;overflow-x:auto}
+.floor svg{display:block;width:100%;min-width:560px;max-height:540px}
+.zone{cursor:pointer;transition:transform .2s}.zone:hover,.zone:focus-visible{transform:translateY(-9px)}.zone:focus-visible{outline:none}.zone:hover .pill,.zone:focus-visible .pill{fill:var(--deep)}.zone:hover .pt,.zone:focus-visible .pt{fill:#fff}
+</style></head><body>
+<div class="app"><header class="top"><div class="brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="#2163c6"><path fill-rule="evenodd" d="M3 4h18v5H3V4zm1 7h16v9H4v-9zm5 2v2h6v-2H9z"/></svg>Lưu trữ số</div><input id="q" type="search" placeholder="Tìm mã hộp, mã hoặc tên hồ sơ…" aria-label="Tìm trong mọi kho"><div class="user"><span>Cán bộ lưu trữ</span><span class="avatar">CB</span></div></header>
+<div class="body"><nav class="side" id="nav" aria-label="Kho"></nav><main id="view"></main></div></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><div id="df"></div><div class="foot"><button class="btn line" value="x" formnovalidate>Hủy</button><button class="btn" value="ok">Lưu</button></div></form></dialog>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=(n,c=[],x={})=>({n,c,...x});
+const hs=(m,t,o=0)=>({n:m,t,o});
+const ng=(i,b)=>N('Ngăn '+i,b,{cap:8});
+const box=(n,l=[])=>N(n,l);
+let D=[N('Kho Trung tâm',[N('Khu A – Hành chính',[N('Giá A01',[
+ ng(1,[box('H001',[hs('HS-0001','Quyết định bổ nhiệm năm 2023'),hs('HS-0002','Công văn đến quý I/2023',1),hs('HS-0003','Biên bản họp giao ban')]),box('H002',[hs('HS-0004','Kế hoạch công tác 2024')]),box('H003')]),
+ ng(2,[box('H004',[hs('HS-0005','Hợp đồng lao động đợt 1')])]),ng(3,[])]),N('Giá A02',[ng(1,[]),ng(2,[])])]),
+ N('Khu B – Tài chính',[N('Giá B01',[ng(1,[box('H005',[hs('HS-0006','Chứng từ kế toán tháng 1/2024')])])])])]),
+ N('Kho Chi nhánh',[N('Khu C – Dự án',[N('Giá C01',[ng(1,[])])])])];
+try{D=JSON.parse(localStorage.kho)||D}catch(e){}
+let s={v:0,k:0,a:0,g:0,b:null};
+const save=()=>{try{localStorage.kho=JSON.stringify(D)}catch(e){}};
+const boxes=n=>n.cap?n.c.length:n.c.reduce((t,x)=>t+boxes(x),0);
+const btn=(a,t,p='')=>`<button class="btn ${p}" data-a="${a}">${t}</button>`;
+function all(){const r=[];D.forEach((k,ki)=>k.c.forEach((a,ai)=>a.c.forEach((g,gi)=>g.c.forEach(n=>n.c.forEach(h=>r.push({k:ki,a:ai,g:gi,h,n,path:[k.n,a.n,g.n,n.n].join(' › ')}))))));return r}
+
+const TONE=[['#2163c6','#fff'],['#fdecc4','#5a3a05'],['#ffdfe6','#7a0c2b'],['#e8eefc','#174a96']];
+const P=(x,y,z)=>`${(x-y)*.87},${(x+y)*.5-z}`;
+const face=(c,...v)=>`<polygon points="${v.map(q=>P(...q)).join(' ')}" fill="${c}"/>`;
+const cube=(x,y,z,w,d,h,c)=>face(c[0],[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h])+face(c[1],[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h])+face(c[2],[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]);
+// Giá đẳng cự: ngăn 1 ở trên cùng, mỗi hộp vẽ đúng vị trí thật
+function iso(G,i){const x=i*150,on=i==s.g,post=on?['#2163c6','#174a96','#4d86dd']:['#aab6d1','#8f9cba','#c4cde2'],L=Math.max(G.c.length,1);
+ let h=cube(x,0,0,4,4,L*38+4,post)+cube(x+116,0,0,4,4,L*38+4,post);
+ [...G.c].reverse().forEach((n,l)=>{const z=l*38+4;h+=cube(x,0,z,120,34,4,post);n.c.slice(0,8).forEach((b,j)=>h+=cube(x+5+j*14,6,z+4,11,24,25,b.c.some(f=>f.o)?['#f0a92e','#c98612','#ffd27a']:['#d8b27a','#b98f55','#ecd0a2']))});
+ h+=cube(x,30,0,4,4,L*38+4,post)+cube(x+116,30,0,4,4,L*38+4,post);
+ const [tx,ty]=P(x+60,70,0).split(',');
+ return `<g class="rk" data-gia="${i}" tabindex="0" role="button" aria-label="${E(G.n)}">${h}<text x="${tx}" y="${+ty+14}" text-anchor="middle" font-weight="800" font-size="14" fill="${on?'#2163c6':'#57627a'}">${E(G.n)}</text></g>`}
+const stat=k=>{let cap=0,used=0;k.c.forEach(a=>a.c.forEach(g=>g.c.forEach(n=>{cap+=n.cap;used+=n.c.length})));return{cap,used,pc:cap?Math.round(used/cap*100):0}};
+function building(u){const w=150,d=90,h=72,lit=u.used?Math.max(1,Math.round(u.pc/10)):0;
+ let g=cube(-22,-22,-10,194,134,10,['#b9c9e8','#a3b6dc','#d5e0f5'])+'<g class="house">'+face('#123a75',[0,0,h],[w,0,h],[w,d/2,h+38],[0,d/2,h+38])+cube(0,0,0,w,d,h,['#eef3fd','#c9d7f2','#dfe8fa']);
+ for(let i=0;i<10;i++){const x=14+(i%5)*27,z=i<5?42:14;g+=face(i<lit?'#ffc44d':'#9db1da',[x,d,z],[x+17,d,z],[x+17,d,z+18],[x,d,z+18])}
+ g+=face('#174a96',[w,30,0],[w,62,0],[w,62,44],[w,30,44])+face('#c9d7f2',[w,0,h],[w,d,h],[w,d/2,h+38])+face('#2163c6',[0,d,h],[w,d,h],[w,d/2,h+38],[0,d/2,h+38]);
+ return `<svg viewBox="-125 -100 310 262" aria-hidden="true">${g}</g></svg>`}
+function sitePage(){return `<div class="head"><div><h1>Các kho lưu trữ</h1><div class="crumbs">Chọn một tòa kho để vào trong. Số cửa sổ sáng cho biết kho đầy tới đâu.</div></div></div><div class="sites">${D.map((k,i)=>{const u=stat(k);return `<button class="bld" data-kho="${i}">${building(u)}<span class="meta"><b>${E(k.n)}</b><span>${k.c.length} khu vực · ${boxes(k)} hộp</span><span class="meter"><i style="width:${u.pc}%"></i></span><span class="sub">Đã dùng ${u.used}/${u.cap} chỗ đặt hộp (${u.pc}%)</span></span></button>`}).join('')}<button class="bld add" data-a="kho"><span>+</span>Thêm kho</button></div>`}
+function floorPlan(K){const n=K.c.length+1,cols=Math.min(n,n<5?2:3),rows=Math.ceil(n/cols),W=cols*200-30,H=rows*165-35;
+ const floor=face('#e3e9f7',[-24,-24,-10],[W+24,-24,-10],[W+24,H+24,-10],[-24,H+24,-10])+face('#cdd8ef',[-24,-24,-10],[W+24,-24,-10],[W+24,-24,60],[-24,-24,60])+face('#bccae8',[-24,-24,-10],[-24,H+24,-10],[-24,H+24,60],[-24,-24,60]);
+ let zones='',tags='';for(let i=0;i<n;i++){const x=i%cols*200,y=Math.floor(i/cols)*165,a=K.c[i],name=a?a.n:'+ Thêm khu vực',pw=name.length*7.4+24,[tx,ty]=P(x+85,y+142,0).split(',').map(Number);
+  let g='';if(a){const t=TONE[i%4][0];g=cube(x,y,-10,170,130,10,[t,t,'#fff'])+face(t,[x,y,0],[x+170,y,0],[x+170,y+130,0],[x,y+130,0]).replace('<polygon','<polygon opacity=".22"');
+   a.c.slice(0,4).forEach((rack,j)=>{const rx=x+14+j*39,L=Math.min(Math.max(rack.c.length,1),3),top=L*22+4,post=['#8f9cba','#7887a8','#c4cde2'];
+    g+=cube(rx,y+14,0,3,3,top,post)+cube(rx+21,y+14,0,3,3,top,post);
+    for(let l=0;l<L;l++){const z=l*22+4,ng=rack.c[rack.c.length-1-l];g+=cube(rx,y+14,z,24,102,3,post);(ng?ng.c:[]).slice(0,6).forEach((b,m)=>g+=cube(rx+3,y+19+m*16,z+3,18,12,14,b.c.some(f=>f.o)?['#f0a92e','#c98612','#ffd27a']:['#d8b27a','#b98f55','#ecd0a2']))}
+    g+=cube(rx,y+113,0,3,3,top,post)+cube(rx+21,y+113,0,3,3,top,post)})}
+  else g=face('#f8faff',[x,y,-8],[x+170,y,-8],[x+170,y+130,-8],[x,y+130,-8]).replace('<polygon','<polygon stroke="#8fa3cf" stroke-width="2" stroke-dasharray="7 6"');
+  zones+=`<g class="zone" tabindex="0" role="button" aria-label="${E(name)}" ${a?`data-area="${i}"`:'data-a="area"'}>${g}</g>`;tags+=`<g class="zone" aria-hidden="true" ${a?`data-area="${i}"`:'data-a="area"'}><rect class="pill" x="${tx-pw/2}" y="${ty-13}" width="${pw}" height="26" rx="13" fill="#fff" stroke="#c4cde2"/><text class="pt" x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#174a96">${E(name)}</text></g>`}
+ return `<svg viewBox="${(-H-70)*.87} -105 ${(W+H+140)*.87} ${(W+H)*.5+160}">${floor}${zones}${tags}</svg>`}
+function floorPage(K){const u=stat(K);return `<div class="head"><div><h1>${E(K.n)}</h1><div class="crumbs"><button data-lv="0">Các kho</button> / ${E(K.n)} · đã dùng ${u.used}/${u.cap} chỗ (${u.pc}%)</div></div><button class="btn" data-a="area">Thêm khu vực</button></div><div class="floor">${floorPlan(K)}</div>
+ <div class="cards">${K.c.map((a,i)=>`<button class="fc" data-area="${i}" style="--c:${TONE[i%4][0]};--f:${TONE[i%4][1]}"><span class="sheet"></span><span class="face" style="min-height:100px"><b>${E(a.n)}</b><span class="split"><strong>${boxes(a)}</strong><span>hộp trên ${a.c.length} giá</span></span></span></button>`).join('')||'<p>Kho chưa có khu vực. Bấm “Thêm khu vực”.</p>'}</div>`}
+let level='';
+function render(){
+ const K=D[s.k],A=K.c[s.a],G=A&&A.c[s.g];
+ let cap=0,used=0;K.c.forEach(a=>a.c.forEach(g=>g.c.forEach(n=>{cap+=n.cap;used+=n.c.length})));
+ const pc=cap?Math.round(used/cap*100):0;
+ const all_=s.v?stat(K):stat({c:D.flatMap(k=>k.c)});
+ $('nav').innerHTML='<button class="new" data-a="kho">Thêm kho</button><button class="item" data-lv="0" '+(s.v?'':'aria-current="page"')+'>Tất cả kho</button>'+D.map((k,i)=>`<button class="item" data-kho="${i}" ${s.v&&i==s.k?'aria-current="page"':''}>${E(k.n)}</button>`).join('')+`<div class="store">${s.v?'Sức chứa kho':'Sức chứa toàn hệ thống'}<div class="bar"><i style="width:${all_.pc}%"></i></div>${all_.used}/${all_.cap} chỗ đặt hộp</div>`;
+ const now=s.v+'-'+s.k+'-'+(s.v>1?s.a:'');$('view').classList.remove('enter');if(now!==level){void $('view').offsetWidth;$('view').classList.add('enter');level=now}
+ const q=$('q').value.trim().toLowerCase();
+ if(q){const r=[];all().forEach(x=>{const m=x.h.c.filter(f=>(f.n+' '+f.t).toLowerCase().includes(q));if(x.h.n.toLowerCase().includes(q)||m.length)r.push(`<tr><td><button class="btn text" data-go="${x.k},${x.a},${x.g},${x.h.n}">${x.h.n}</button><td class="name">${m.map(f=>E(f.n+' · '+f.t)).join('<br>')}<td class="name">${E(x.path)}`)});
+  $('view').innerHTML=`<h1>Kết quả tìm kiếm</h1>`+(r.length?`<div class="scroll"><table><tr><th>Hộp<th>Hồ sơ khớp<th>Vị trí</tr>${r.join('')}</table></div>`:'<p>Không thấy. Thử mã hộp, mã hồ sơ hoặc vài chữ trong tên.</p>');return}
+ if(!s.v){$('view').innerHTML=sitePage();return}
+ if(s.v===1){$('view').innerHTML=floorPage(K);return}
+ let h=`<div class="head"><div><h1>${A?E(A.n):E(K.n)}</h1><div class="crumbs"><button data-lv="0">Các kho</button> / <button data-lv="1">${E(K.n)}</button>${[A,G].filter(Boolean).map(x=>' / '+E(x.n)).join('')}</div></div><div class="row"><button class="btn soft" data-a="area">Thêm khu vực</button>${A?'<button class="btn" data-a="gia">Thêm giá</button>':''}</div></div>
+ <div class="cards">${K.c.map((a,i)=>`<button class="fc" data-area="${i}" aria-pressed="${i==s.a}" style="--c:${TONE[i%4][0]};--f:${TONE[i%4][1]}"><span class="sheet"></span><span class="face" style="min-height:100px;${i==s.a?'outline:3px solid #f5a623':''}"><b>${E(a.n)}</b><span class="split"><strong>${boxes(a)}</strong><span>hộp trên ${a.c.length} giá</span></span></span></button>`).join('')}</div>`;
+ if(A&&A.c.length){const n=A.c.length,H=Math.max(...A.c.map(g=>g.c.length),1)*38+20,W=(n*150+40)*.87;
+  h+=`<div class="map"><svg viewBox="-60 ${-H} ${W+40} ${H+n*75+80}" style="width:${Math.max(100,n*30)}%">${face('#e3e9f7',[-20,-20,0],[n*150,-20,0],[n*150,80,0],[-20,80,0])}${A.c.map(iso).join('')}</svg></div>`}
+ if(G)h+=`<div class="head"><h2>${E(G.n)}, nhìn chính diện</h2><button class="btn soft" data-a="ngan">Thêm ngăn</button></div><div>${G.c.map((n,i)=>`<div class="shelf"><span>${E(n.n)}, ${n.c.length}/${n.cap} hộp</span><div class="boxes">${n.c.map(b=>`<button class="box" data-box="${b.n}" aria-pressed="${b.n===s.b}"><em>${b.n}</em><span class="gauge"><i style="height:${Math.min(b.c.length*20,100)}%"></i></span><small>${b.c.length} hs</small></button>`).join('')}${n.c.length<n.cap?`<button class="box" style="background:none;border:2px dashed var(--line);justify-content:center" data-a="box" data-i="${i}" aria-label="Thêm hộp">+</button>`:''}</div></div>`).join('')}</div>`;
+ $('view').innerHTML=h+panel();
+}
+let shown;
+function panel(){const x=all().find(x=>x.h.n===s.b);if(!x){shown=null;return''}
+ const fresh=shown!==s.b;shown=s.b;const L=x.h.c,f=L[s.f];
+ const tag=f=>`<span class="tag" style="background:var(--${f.o?'amber':'green'}bg);color:var(--${f.o?'amber':'green'})">${f.o?'Đang cho mượn':'Trong hộp'}</span>`;
+ return `<section id="open" aria-label="Hộp ${s.b}"><div class="head"><div><h2>Hộp ${s.b}</h2><div class="crumbs">${E(x.path)}</div></div><div class="row"><button class="btn soft" data-a="move">Chuyển hộp</button><button class="btn" data-a="hs">Thêm hồ sơ</button><button class="btn line" data-a="close">Đóng hộp</button></div></div>
+ <div class="pair"><div><div class="lid" ${fresh?'':'style="animation-duration:0s"'}></div><div class="crate">${L.map((f,i)=>`<button class="file" data-file="${i}" data-m="${E(f.n)}" aria-pressed="${i===s.f}" style="${fresh?`animation-delay:${i*80}ms`:'animation:none'}"><b>${E(f.t)}</b>${tag(f)}</button>`).join('')||'Hộp trống. Bấm “Thêm hồ sơ”.'}</div></div>
+ <div class="info" aria-live="polite">${f?`<h2>${E(f.t)}</h2><dl><dt>Mã hồ sơ</dt><dd>${E(f.n)}</dd><dt>Tình trạng</dt><dd>${tag(f)}</dd><dt>Hộp</dt><dd>${s.b}</dd><dt>Vị trí</dt><dd>${E(x.path)}</dd><dt>Thứ tự trong hộp</dt><dd>${s.f+1} / ${L.length}</dd></dl><button class="btn" data-loan="${s.f}">${f.o?'Ghi nhận trả':'Cho mượn'}</button>`:'<p>Bấm vào một hồ sơ trong hộp để xem thông tin.</p>'}</div></div></section>`}
+function ask(title,fields,done){$('dt').textContent=title;$('df').innerHTML=fields;$('dlg').returnValue='';$('dlg').onclose=()=>{if($('dlg').returnValue==='ok'){done([...$('df').querySelectorAll('input,select')].map(x=>x.value.trim()));save();render()}};$('dlg').showModal()}
+const inp=l=>`<label class="field">${l}<input required pattern=".*\\S.*"></label>`;
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,.rk,.zone');if(!t||t.closest('#dlg'))return;const d=t.dataset,K=D[s.k],A=K.c[s.a],G=A&&A.c[s.g],a=d.a;
+ const X=all().find(x=>x.h.n===s.b),B=X&&X.h;
+ if(a==='close'){s.b=null}
+ else if(d.lv){s.v=+d.lv;s.b=null;$('q').value=''}
+ else if(d.kho){s={v:1,k:+d.kho,a:0,g:0,b:null};$('q').value=''}
+ else if(d.area){s.v=2;s.a=+d.area;s.g=0;s.b=null}
+ else if(d.gia){s.g=+d.gia;s.b=null}
+ else if(d.box){s.b=d.box;s.f=null}
+ else if(d.file)s.f=+d.file;
+ else if(d.go){const[k,x,g,b]=d.go.split(',');s={v:2,k:+k,a:+x,g:+g,b};$('q').value=''}
+ else if(d.loan){B.c[d.loan].o^=1;save()}
+ else if(a==='kho')ask('Thêm kho',inp('Tên kho'),([v])=>{D.push(N(v));s={v:1,k:D.length-1,a:0,g:0,b:null}});
+ else if(a==='area')ask('Thêm khu vực',inp('Tên khu vực'),([v])=>{K.c.push(N(v));s.a=K.c.length-1;s.g=0});
+ else if(a==='gia')ask('Thêm giá',inp('Tên giá'),([v])=>{A.c.push(N(v));s.g=A.c.length-1});
+ else if(a==='ngan')ask('Thêm ngăn',inp('Tên ngăn'),([v])=>G.c.push(N(v,[],{cap:8})));
+ else if(a==='box'){let m=0;all().forEach(x=>m=Math.max(m,+x.h.n.slice(1)||0));const code='H'+String(m+1).padStart(3,'0');ask('Thêm hộp '+code,`<p>Hộp sẽ được đặt vào ${E(G.c[d.i].n)}.</p><br>`,()=>{G.c[d.i].c.push(box(code));s.b=code})}
+ else if(a==='hs')ask('Thêm hồ sơ vào hộp '+B.n,inp('Mã hồ sơ')+inp('Tên hồ sơ'),([m,n])=>B.c.push(hs(m,n)));
+ else if(a==='move'){const to=[];D.forEach((k,ki)=>k.c.forEach((x,ai)=>x.c.forEach((g,gi)=>g.c.forEach(n=>{if(n.c.length<n.cap&&!n.c.includes(B))to.push({n,k:ki,a:ai,g:gi,p:[k.n,x.n,g.n,n.n].join(' › ')})}))));
+  ask('Chuyển hộp '+B.n,`<label class="field">Vị trí mới<select>${to.map((x,i)=>`<option value="${i}">${E(x.p)}</option>`).join('')}</select></label>`,([i])=>{const x=to[i];if(!x)return;D[X.k].c[X.a].c[X.g].c.forEach(n=>n.c=n.c.filter(b=>b!==B));x.n.c.push(B);s={v:2,k:x.k,a:x.a,g:x.g,b:B.n}})}
+ if(!a||a==='close')render();
+ if(d.box||d.go)$('open')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.addEventListener('keydown',e=>{const z=e.target.closest('.zone');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();z.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}const g=e.target.closest('.rk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();s.g=+g.dataset.gia;s.b=null;render()}});
+$('q').oninput=render;render();
+</script></body></html>
