@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai feature Frontend
 
-Tham chiếu [features/products](../../machvan_fe/src/features/products/) và [features/auth](../../machvan_fe/src/features/auth/). Kiểm tra OpenAPI, DTO, rule và mã lỗi backend trước phát triển giao diện.
+Tham chiếu [features/products](../../machvan_fe/src/features/products/) và [features/auth](../../machvan_fe/src/features/auth/). RBAC dùng cùng cấu trúc Products; mỗi view/table/dialog, service, schema và query hook có trách nhiệm riêng. Kiểm tra OpenAPI, DTO, rule và mã lỗi backend trước phát triển giao diện.
 
 ## 1. Cấu trúc feature
 

@@ -53,3 +53,12 @@ Thay đổi Product và RBAC ghi actor_id, action, resource_type, resource_id, c
 ## Phạm vi
 
 RBAC là kiểm soát theo hành động, không thay thế ABAC/ACL, dữ liệu phòng ban/dự án/hồ sơ, mức độ mật, ủy quyền, retention/audit UI, quy trình nghiệp vụ 27 phân hệ. Các phần đó triển khai theo SRS/FDD/BPMN, không mặc định admin bypass.
+
+## Tổ chức mã nguồn theo Products
+
+RBAC dùng cùng convention với module mẫu Products:
+
+- Backend `modules/rbac`: controller theo tài nguyên, DTO riêng trong `dto/request` và `dto/response`, TypeORM entities, repositories, service, mapper, constants, exceptions. Repository trả bản ghi dữ liệu; mapper chọn trường response và chuẩn hóa phân trang. Truy vấn tổng hợp quyền và advisory lock giữ trong repository để đảm bảo atomicity và current-DB grants.
+- Frontend `features/rbac`: mỗi view, table, dialog có file riêng; `hooks/` xử lý filter debounce, `queries/` quản lý query key theo revision và mutation, `services/` quản lý HTTP/AbortSignal và bóc response, `schemas/` dùng Zod + React Hook Form, `types/` khai báo DTO, `index.ts` là public feature entry. Không gọi API hay tạo React Query trực tiếp trong component.
+- Dùng lại Button, Dialog, ConfirmDialog, FormField, Table, Pagination, PageHeader, các trạng thái tải/lỗi/rỗng, error helper và permission hooks cùng Products.
+- Đợt chỉnh cấu trúc không đổi bảng, migration, endpoint, permission code, field version hay HTTP status. DELETE role tiếp tục nhận version trong JSON body để tương thích client đã phát hành.

@@ -23,3 +23,28 @@ export interface RbacUser {
   authorization_version: number;
   role_ids: string[];
 }
+
+export interface RbacQueryParams {
+  page: number;
+  page_size: number;
+  search?: string;
+}
+export interface CreateRoleInput {
+  code: string;
+  name: string;
+  description: string;
+}
+export interface UpdateRoleInput {
+  name: string;
+  description: string;
+  is_active: boolean;
+  version: number;
+}
+export interface AssignPermissionsInput {
+  permission_ids: string[];
+  version: number;
+}
+export interface AssignRolesInput {
+  role_ids: string[];
+  version: number;
+}

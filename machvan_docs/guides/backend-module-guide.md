@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai module Backend
 
-Mẫu tham chiếu: [modules/products](../../machvan_be/src/modules/products/). Trước khi code, xác định FR/UC, actor, quy tắc/ngoại lệ, permission/phạm vi, dữ liệu, AC và test từ SRS/FDD. Sản phẩm là CRUD mẫu; không tái sử dụng owner rule cho mọi hồ sơ một cách máy móc.
+Mẫu tham chiếu: [modules/products](../../machvan_be/src/modules/products/). Module RBAC áp dụng cùng convention về controller, DTO request/response, entity, mapper, repository, service, constants và exceptions. Trước khi code, xác định FR/UC, actor, quy tắc/ngoại lệ, permission/phạm vi, dữ liệu, AC và test từ SRS/FDD. Sản phẩm là CRUD mẫu; không tái sử dụng owner rule cho mọi hồ sơ một cách máy móc.
 
 ## 1. Cấu trúc feature
 

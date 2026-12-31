@@ -6,7 +6,7 @@ import { isUUID } from 'class-validator';
 import { DataSource } from 'typeorm';
 import { authConfig } from '../../../config/auth.config';
 import { AuthorizationRepository } from '../../rbac/repositories/authorization.repository';
-import { AuthorizationProfileDto } from '../../rbac/dto/authorization-profile.dto';
+import { AuthorizationProfileDto } from '../../rbac/dto/response/authorization-profile.dto';
 import { UsersService } from '../../users/services/users.service';
 import { LoginDto } from '../dto/request/login.dto';
 import { AuthSession } from '../entities/auth-session.entity';

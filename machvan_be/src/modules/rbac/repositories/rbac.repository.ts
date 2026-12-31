@@ -1,25 +1,30 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, EntityManager } from 'typeorm';
-import { PaginatedResponse } from '../../../common/response/paginated-response';
+import { DataSource, EntityManager, In } from 'typeorm';
+import { Role } from '../entities/role.entity';
+import { PermissionEntity } from '../entities/permission.entity';
+import { RolePermission } from '../entities/role-permission.entity';
+import { UserRole } from '../entities/user-role.entity';
+import { RbacPage, RoleRecord, RbacUserRecord } from '../types/rbac-record.types';
+import { RBAC_TRANSACTION_LOCK } from '../constants/rbac.constant';
 import { MANAGEMENT_PERMISSIONS } from '../../../common/authorization/authorization';
-import {
-  RoleDto,
-  PermissionDto,
-  RbacUserDto,
-  RoleQueryDto,
-  CreateRoleDto,
-  UpdateRoleDto,
-} from '../dto/rbac.dto';
+import { RoleQueryDto } from '../dto/request/role-query.dto';
+import { CreateRoleDto } from '../dto/request/create-role.dto';
+import { UpdateRoleDto } from '../dto/request/update-role.dto';
 
-const roleSelect = `SELECT r.*, ARRAY(SELECT permission_id FROM role_permissions WHERE role_id=r.id ORDER BY permission_id) AS permission_ids FROM roles r`;
+const roleSelect = `SELECT r.id,r.code,r.name,r.description,r.is_system,r.is_active,r.is_default,r.version, ARRAY(SELECT permission_id FROM role_permissions WHERE role_id=r.id ORDER BY permission_id) AS permission_ids FROM roles r`;
 const userSelect = `SELECT u.id,u.email,u.is_active,u.authorization_version, ARRAY(SELECT role_id FROM user_roles WHERE user_id=u.id ORDER BY role_id) AS role_ids FROM users u`;
 export async function lockRbac(manager: EntityManager) {
-  await manager.query('SELECT pg_advisory_xact_lock(1798000000003::bigint)');
+  await manager.query('SELECT pg_advisory_xact_lock($1::bigint)', [RBAC_TRANSACTION_LOCK]);
 }
 @Injectable()
 export class RbacRepository {
   constructor(private readonly source: DataSource) {}
-  private async page<T>(select: string, where: string, order: string, q: RoleQueryDto) {
+  private async page<T>(
+    select: string,
+    where: string,
+    order: string,
+    q: RoleQueryDto,
+  ): Promise<RbacPage<T>> {
     return this.source.transaction('REPEATABLE READ', async (m) => {
       const param = ['%' + (q.search ?? '').replace(/[\\%_]/g, '\\$&') + '%'];
       const [{ count }] = await m.query(
@@ -30,31 +35,31 @@ export class RbacRepository {
         `${select} WHERE ${where} ORDER BY ${order} LIMIT $2 OFFSET $3`,
         [...param, q.page_size, q.skip],
       )) as T[];
-      return PaginatedResponse.of(items, count, q.page, q.page_size);
+      return { items, total: count, page: q.page, pageSize: q.page_size };
     });
   }
   roles(q: RoleQueryDto) {
-    return this.page<RoleDto>(roleSelect, 'r.code ILIKE $1 OR r.name ILIKE $1', 'r.code', q);
+    return this.page<RoleRecord>(roleSelect, 'r.code ILIKE $1 OR r.name ILIKE $1', 'r.code', q);
   }
   permissions(q: RoleQueryDto) {
-    return this.page<PermissionDto>(
-      'SELECT * FROM permissions',
+    return this.page<PermissionEntity>(
+      'SELECT id,code,module,name,is_privileged FROM permissions',
       'code ILIKE $1 OR name ILIKE $1',
       'module,code',
       q,
     );
   }
   users(q: RoleQueryDto) {
-    return this.page<RbacUserDto>(userSelect, 'u.email ILIKE $1', 'u.email,u.id', q);
+    return this.page<RbacUserRecord>(userSelect, 'u.email ILIKE $1', 'u.email,u.id', q);
   }
-  async role(id: string, m: EntityManager): Promise<RoleDto | undefined> {
+  async role(id: string, m: EntityManager): Promise<RoleRecord | undefined> {
     return (await m.query(roleSelect + ' WHERE r.id=$1', [id]))[0];
   }
-  async user(id: string, m: EntityManager): Promise<RbacUserDto | undefined> {
+  async user(id: string, m: EntityManager): Promise<RbacUserRecord | undefined> {
     return (await m.query(userSelect + ' WHERE u.id=$1', [id]))[0];
   }
-  async permissionRows(ids: string[], m: EntityManager): Promise<PermissionDto[]> {
-    return m.query('SELECT * FROM permissions WHERE id=ANY($1::uuid[])', [ids]);
+  async permissionRows(ids: string[], m: EntityManager): Promise<PermissionEntity[]> {
+    return m.getRepository(PermissionEntity).findBy({ id: In(ids) });
   }
   async roleCodes(ids: string[], m: EntityManager): Promise<string[]> {
     const rows = (await m.query(
@@ -64,44 +69,42 @@ export class RbacRepository {
     return rows.map((r) => r.code);
   }
   async createRole(dto: CreateRoleDto, m: EntityManager): Promise<string> {
-    const [row] = await m.query(
-      'INSERT INTO roles(code,name,description) VALUES ($1,$2,$3) RETURNING id',
-      [dto.code, dto.name.trim(), dto.description?.trim() ?? ''],
-    );
-    return row.id;
+    const result = await m.getRepository(Role).insert({
+      code: dto.code,
+      name: dto.name.trim(),
+      description: dto.description?.trim() ?? '',
+    });
+    return result.identifiers[0].id as string;
   }
   async updateRole(id: string, dto: UpdateRoleDto, m: EntityManager) {
-    await m.query('UPDATE roles SET name=$2,description=$3,is_active=$4 WHERE id=$1', [
-      id,
-      dto.name.trim(),
-      dto.description.trim(),
-      dto.is_active,
-    ]);
+    await m.getRepository(Role).update(id, {
+      name: dto.name.trim(),
+      description: dto.description.trim(),
+      is_active: dto.is_active,
+    });
     await this.bumpRole(id, m);
   }
   async roleInUse(id: string, m: EntityManager): Promise<boolean> {
     return (await m.query('SELECT 1 FROM user_roles WHERE role_id=$1 LIMIT 1', [id])).length > 0;
   }
   async deleteRole(id: string, m: EntityManager) {
-    await m.query('DELETE FROM roles WHERE id=$1', [id]);
+    await m.getRepository(Role).delete(id);
   }
   async replacePermissions(id: string, ids: string[], m: EntityManager) {
-    await m.query('DELETE FROM role_permissions WHERE role_id=$1', [id]);
-    await m.query(
-      'INSERT INTO role_permissions(role_id,permission_id) SELECT $1,unnest($2::uuid[])',
-      [id, ids],
-    );
+    const repo = m.getRepository(RolePermission);
+    await repo.delete({ role_id: id });
+    if (ids.length) await repo.insert(ids.map((permission_id) => ({ role_id: id, permission_id })));
     await this.bumpRole(id, m);
   }
   async rolesByIds(ids: string[], m: EntityManager): Promise<{ id: string; is_active: boolean }[]> {
-    return m.query('SELECT id,is_active FROM roles WHERE id=ANY($1::uuid[])', [ids]);
+    return m
+      .getRepository(Role)
+      .find({ where: { id: In(ids) }, select: { id: true, is_active: true } });
   }
   async replaceUserRoles(id: string, ids: string[], m: EntityManager) {
-    await m.query('DELETE FROM user_roles WHERE user_id=$1', [id]);
-    await m.query('INSERT INTO user_roles(user_id,role_id) SELECT $1,unnest($2::uuid[])', [
-      id,
-      ids,
-    ]);
+    const repo = m.getRepository(UserRole);
+    await repo.delete({ user_id: id });
+    if (ids.length) await repo.insert(ids.map((role_id) => ({ user_id: id, role_id })));
     await m.query('UPDATE users SET authorization_version=authorization_version+1 WHERE id=$1', [
       id,
     ]);

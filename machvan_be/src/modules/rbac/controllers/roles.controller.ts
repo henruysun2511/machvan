@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  HttpStatus,
   Header,
   Param,
   ParseUUIDPipe,
@@ -12,33 +13,29 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { CreateRoleDto } from '../dto/request/create-role.dto';
+import { UpdateRoleDto } from '../dto/request/update-role.dto';
+import { AssignPermissionsDto } from '../dto/request/assign-permissions.dto';
+import { VersionDto } from '../dto/request/role-version.dto';
+import { RoleDto } from '../dto/response/role-response.dto';
+import { RolesPageDto } from '../dto/response/role-list.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { Permission } from '../../../common/authorization/authorization';
 import { RequirePermissions } from '../../../common/decorators/authorization.decorator';
-import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
 import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
-import {
-  AssignPermissionsDto,
-  AssignRolesDto,
-  CreateRoleDto,
-  PermissionsPageDto,
-  RbacUserDto,
-  RoleDto,
-  RoleQueryDto,
-  RolesPageDto,
-  UpdateRoleDto,
-  UsersPageDto,
-  VersionDto,
-} from '../dto/rbac.dto';
+import { RoleQueryDto } from '../dto/request/role-query.dto';
 import { RbacService } from '../services/rbac.service';
 
 @ApiTags('RBAC')
-@Controller()
-export class RbacController {
+@Controller('roles')
+export class RolesController {
   constructor(private readonly rbac: RbacService) {}
-  @Get('roles')
+  @Get()
   @Header('Cache-Control', 'no-store')
   @RequirePermissions(Permission.ROLE_READ)
+  @ResponseMessage('Lấy danh sách vai trò thành công')
   @SwaggerDoc({
     summary: 'Danh sách vai trò',
     responseType: RolesPageDto,
@@ -48,8 +45,10 @@ export class RbacController {
   roles(@Query() q: RoleQueryDto) {
     return this.rbac.roles(q);
   }
-  @Post('roles')
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
   @RequirePermissions(Permission.ROLE_WRITE)
+  @ResponseMessage('Tạo vai trò thành công')
   @SwaggerDoc({
     summary: 'Tạo vai trò',
     bodyType: CreateRoleDto,
@@ -61,8 +60,9 @@ export class RbacController {
   create(@CurrentUser('id') actor: string, @Body() dto: CreateRoleDto) {
     return this.rbac.create(actor, dto);
   }
-  @Patch('roles/:id')
+  @Patch(':id')
   @RequirePermissions(Permission.ROLE_WRITE)
+  @ResponseMessage('Cập nhật vai trò thành công')
   @SwaggerDoc({
     summary: 'Sửa vai trò',
     bodyType: UpdateRoleDto,
@@ -77,8 +77,8 @@ export class RbacController {
   ) {
     return this.rbac.update(actor, id, dto);
   }
-  @Delete('roles/:id')
-  @HttpCode(204)
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermissions(Permission.ROLE_DELETE)
   @SwaggerDoc({
     summary: 'Xóa vai trò',
@@ -94,8 +94,9 @@ export class RbacController {
   ) {
     return this.rbac.remove(actor, id, dto.version);
   }
-  @Put('roles/:id/permissions')
+  @Put(':id/permissions')
   @RequirePermissions(Permission.ROLE_ASSIGN_PERMISSIONS)
+  @ResponseMessage('Cập nhật quyền thành công')
   @SwaggerDoc({
     summary: 'Cập nhật tập quyền của vai trò',
     bodyType: AssignPermissionsDto,
@@ -109,45 +110,5 @@ export class RbacController {
     @Body() dto: AssignPermissionsDto,
   ) {
     return this.rbac.assignPermissions(actor, id, dto);
-  }
-  @Get('permissions')
-  @Header('Cache-Control', 'no-store')
-  @RequirePermissions(Permission.PERMISSION_READ)
-  @SwaggerDoc({
-    summary: 'Danh mục quyền',
-    responseType: PermissionsPageDto,
-    bearerAuth: true,
-    errors: [400, 401, 403],
-  })
-  permissions(@Query() q: RoleQueryDto) {
-    return this.rbac.permissions(q);
-  }
-  @Get('users')
-  @Header('Cache-Control', 'no-store')
-  @RequirePermissions(Permission.USER_READ)
-  @SwaggerDoc({
-    summary: 'Danh sách tài khoản',
-    responseType: UsersPageDto,
-    bearerAuth: true,
-    errors: [400, 401, 403],
-  })
-  users(@Query() q: RoleQueryDto) {
-    return this.rbac.users(q);
-  }
-  @Put('users/:id/roles')
-  @RequirePermissions(Permission.USER_ASSIGN_ROLES)
-  @SwaggerDoc({
-    summary: 'Cập nhật tập vai trò của tài khoản',
-    bodyType: AssignRolesDto,
-    responseType: RbacUserDto,
-    bearerAuth: true,
-    errors: [400, 401, 403, 404, 409],
-  })
-  assignRoles(
-    @CurrentUser('id') actor: string,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: AssignRolesDto,
-  ) {
-    return this.rbac.assignRoles(actor, id, dto);
   }
 }

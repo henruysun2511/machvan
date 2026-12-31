@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
-import { AuthorizationProfileDto } from '../dto/authorization-profile.dto';
+import { AuthorizationProfileDto } from '../dto/response/authorization-profile.dto';
 
 @Injectable()
 export class AuthorizationRepository {

@@ -1,19 +1,12 @@
-import { CanActivate, ExecutionContext, Injectable, HttpStatus } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Permission } from '../authorization/authorization';
 import { AUTHENTICATED_ONLY_KEY, PERMISSIONS_KEY } from '../decorators/authorization.decorator';
 import { PUBLIC_ROUTE } from '../decorators/public.decorator';
 import type { AuthenticatedRequest } from '../decorators/current-user.decorator';
 import { AuthorizationRepository } from '../../modules/rbac/repositories/authorization.repository';
-import { AppError } from '../errors/app.error';
+import { PermissionDeniedException } from '../errors/permission-denied.exception';
 
-export function permissionDenied(): AppError {
-  return new AppError({
-    code: 'FORBIDDEN_PERMISSION',
-    message: 'Bạn không có quyền thực hiện thao tác này',
-    statusCode: HttpStatus.FORBIDDEN,
-  });
-}
 @Injectable()
 export class AuthorizationGuard implements CanActivate {
   constructor(
@@ -30,10 +23,10 @@ export class AuthorizationGuard implements CanActivate {
       (!required.length &&
         !this.reflector.getAllAndOverride<boolean>(AUTHENTICATED_ONLY_KEY, targets))
     )
-      throw permissionDenied();
+      throw new PermissionDeniedException();
     const profile = await this.authorization.profile(id);
     if (!profile || !required.every((p) => profile.permissions.includes(p)))
-      throw permissionDenied();
+      throw new PermissionDeniedException();
     return true;
   }
 }

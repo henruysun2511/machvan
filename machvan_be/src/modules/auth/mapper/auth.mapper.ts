@@ -1,4 +1,4 @@
-import { AuthorizationProfileDto } from '../../rbac/dto/authorization-profile.dto';
+import { AuthorizationProfileDto } from '../../rbac/dto/response/authorization-profile.dto';
 import { AuthResponseDto } from '../dto/response/auth-response.dto';
 
 export function toAuthResponse(

@@ -58,6 +58,11 @@ if (!password || !accountA || !accountB || accountA === accountB)
     await dialog.getByLabel('Tên vai trò').fill(roleName);
     await dialog.getByRole('button', { name: 'Lưu vai trò' }).click();
     const roleRow = page.getByRole('row').filter({ hasText: roleCode });
+    await roleRow.getByRole('button', { name: 'Sửa', exact: true }).click();
+    await dialog.getByLabel('Mô tả').fill('Role managed through the Product-style form');
+    await dialog.getByRole('button', { name: 'Lưu vai trò' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    await roleRow.getByText('Role managed through the Product-style form').waitFor();
     await roleRow.getByRole('button', { name: 'Phân quyền' }).click();
     await dialog.getByLabel(/Xem sản phẩm/).check();
     await dialog.getByRole('button', { name: 'Lưu phân quyền' }).click();

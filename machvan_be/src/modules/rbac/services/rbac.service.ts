@@ -1,37 +1,42 @@
-import { Injectable, HttpStatus } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { Permission } from '../../../common/authorization/authorization';
 import { recordAudit } from '../../../common/audit/audit';
-import { AppError } from '../../../common/errors/app.error';
-import { permissionDenied } from '../../../common/guards/authorization.guard';
+import { PermissionDeniedException } from '../../../common/errors/permission-denied.exception';
+import { AssignPermissionsDto } from '../dto/request/assign-permissions.dto';
+import { AssignRolesDto } from '../dto/request/assign-roles.dto';
+import { CreateRoleDto } from '../dto/request/create-role.dto';
+import { RoleRecord } from '../types/rbac-record.types';
+import { RbacMapper } from '../mapper/rbac.mapper';
 import {
-  AssignPermissionsDto,
-  AssignRolesDto,
-  CreateRoleDto,
-  RoleDto,
-  RoleQueryDto,
-  UpdateRoleDto,
-} from '../dto/rbac.dto';
+  RoleNotFoundException,
+  RbacUserNotFoundException,
+  RbacVersionConflictException,
+  ProtectedRoleException,
+  InvalidRbacReferenceException,
+  LastManagerException,
+} from '../exceptions/rbac.exception';
+import { RoleQueryDto } from '../dto/request/role-query.dto';
+import { UpdateRoleDto } from '../dto/request/update-role.dto';
 import { RbacRepository, lockRbac } from '../repositories/rbac.repository';
 import { AuthorizationRepository } from '../repositories/authorization.repository';
 
-const fail = (code: string, message: string, statusCode = HttpStatus.CONFLICT) =>
-  new AppError({ code, message, statusCode });
 @Injectable()
 export class RbacService {
   constructor(
     private readonly source: DataSource,
     private readonly repo: RbacRepository,
     private readonly auth: AuthorizationRepository,
+    private readonly mapper: RbacMapper,
   ) {}
-  roles(q: RoleQueryDto) {
-    return this.repo.roles(q);
+  async roles(q: RoleQueryDto) {
+    return this.mapper.toRoles(await this.repo.roles(q));
   }
-  permissions(q: RoleQueryDto) {
-    return this.repo.permissions(q);
+  async permissions(q: RoleQueryDto) {
+    return this.mapper.toPermissions(await this.repo.permissions(q));
   }
-  users(q: RoleQueryDto) {
-    return this.repo.users(q);
+  async users(q: RoleQueryDto) {
+    return this.mapper.toUsers(await this.repo.users(q));
   }
   private async mutate<T>(
     actor: string,
@@ -41,23 +46,21 @@ export class RbacService {
     return this.source.transaction(async (m) => {
       await lockRbac(m);
       const profile = await this.auth.profile(actor, m);
-      if (!profile?.permissions.includes(permission)) throw permissionDenied();
+      if (!profile?.permissions.includes(permission)) throw new PermissionDeniedException();
       const before = await this.repo.managerCount(m);
       const result = await action(m, profile.permissions);
-      if (before > 0 && (await this.repo.managerCount(m)) === 0)
-        throw fail('LAST_MANAGER', 'Không thể loại bỏ tài khoản quản trị quyền cuối cùng');
+      if (before > 0 && (await this.repo.managerCount(m)) === 0) throw new LastManagerException();
       return result;
     });
   }
-  private async role(id: string, m: EntityManager, version: number): Promise<RoleDto> {
+  private async role(id: string, m: EntityManager, version: number): Promise<RoleRecord> {
     const role = await this.repo.role(id, m);
-    if (!role) throw fail('ROLE_NOT_FOUND', 'Vai trò không tồn tại', HttpStatus.NOT_FOUND);
-    if (role.version !== version)
-      throw fail('CONCURRENT_MODIFICATION', 'Vai trò đã thay đổi, vui lòng tải lại');
+    if (!role) throw new RoleNotFoundException();
+    if (role.version !== version) throw new RbacVersionConflictException('Vai trò');
     return role;
   }
   private assertGranted(required: string[], granted: string[]) {
-    if (!required.every((p) => granted.includes(p))) throw permissionDenied();
+    if (!required.every((p) => granted.includes(p))) throw new PermissionDeniedException();
   }
   create(actor: string, dto: CreateRoleDto) {
     return this.mutate(actor, Permission.ROLE_WRITE, async (m) => {
@@ -69,7 +72,9 @@ export class RbacService {
         resource_id: id,
         details: { code: dto.code },
       });
-      return this.repo.role(id, m);
+      const updated = await this.repo.role(id, m);
+      if (!updated) throw new RoleNotFoundException();
+      return this.mapper.toRole(updated);
     });
   }
   update(actor: string, id: string, dto: UpdateRoleDto) {
@@ -77,7 +82,7 @@ export class RbacService {
       const role = await this.role(id, m, dto.version);
       this.assertGranted(await this.repo.roleCodes([id], m), granted);
       if ((role.is_system || role.is_default) && !dto.is_active)
-        throw fail('PROTECTED_ROLE', 'Không thể vô hiệu hóa vai trò hệ thống/mặc định');
+        throw new ProtectedRoleException('Không thể vô hiệu hóa vai trò hệ thống/mặc định');
       await this.repo.updateRole(id, dto, m);
       await recordAudit(m, {
         actor_id: actor,
@@ -89,7 +94,9 @@ export class RbacService {
           after: { name: dto.name.trim(), is_active: dto.is_active },
         },
       });
-      return this.repo.role(id, m);
+      const updated = await this.repo.role(id, m);
+      if (!updated) throw new RoleNotFoundException();
+      return this.mapper.toRole(updated);
     });
   }
   remove(actor: string, id: string, version: number) {
@@ -97,8 +104,7 @@ export class RbacService {
       const role = await this.role(id, m, version);
       this.assertGranted(await this.repo.roleCodes([id], m), granted);
       if (role.is_system || role.is_default || (await this.repo.roleInUse(id, m)))
-        throw fail(
-          'PROTECTED_ROLE',
+        throw new ProtectedRoleException(
           'Không thể xóa vai trò hệ thống, mặc định hoặc đang được sử dụng',
         );
       await this.repo.deleteRole(id, m);
@@ -116,13 +122,13 @@ export class RbacService {
       const role = await this.role(id, m, dto.version);
       const permissions = await this.repo.permissionRows(dto.permission_ids, m);
       if (permissions.length !== dto.permission_ids.length)
-        throw fail('INVALID_REFERENCE', 'Quyền không tồn tại', HttpStatus.BAD_REQUEST);
+        throw new InvalidRbacReferenceException('Quyền không tồn tại');
       this.assertGranted(
         [...(await this.repo.roleCodes([id], m)), ...permissions.map((p) => p.code)],
         granted,
       );
       if (role.is_default && permissions.some((p) => p.is_privileged))
-        throw fail('PROTECTED_ROLE', 'Không cấp quyền quản trị cho vai trò mặc định');
+        throw new ProtectedRoleException('Không cấp quyền quản trị cho vai trò mặc định');
       await this.repo.replacePermissions(id, dto.permission_ids, m);
       await recordAudit(m, {
         actor_id: actor,
@@ -131,25 +137,23 @@ export class RbacService {
         resource_id: id,
         details: { before: role.permission_ids, after: dto.permission_ids },
       });
-      return this.repo.role(id, m);
+      const updated = await this.repo.role(id, m);
+      if (!updated) throw new RoleNotFoundException();
+      return this.mapper.toRole(updated);
     });
   }
   assignRoles(actor: string, id: string, dto: AssignRolesDto) {
     return this.mutate(actor, Permission.USER_ASSIGN_ROLES, async (m, granted) => {
       const user = await this.repo.user(id, m);
-      if (!user) throw fail('USER_NOT_FOUND', 'Tài khoản không tồn tại', HttpStatus.NOT_FOUND);
+      if (!user) throw new RbacUserNotFoundException();
       if (user.authorization_version !== dto.version)
-        throw fail('CONCURRENT_MODIFICATION', 'Tài khoản đã thay đổi, vui lòng tải lại');
+        throw new RbacVersionConflictException('Tài khoản');
       const roles = await this.repo.rolesByIds(dto.role_ids, m);
       if (
         roles.length !== dto.role_ids.length ||
         roles.some((r) => !r.is_active && !user.role_ids.includes(r.id))
       )
-        throw fail(
-          'INVALID_REFERENCE',
-          'Vai trò không tồn tại hoặc đã vô hiệu hóa',
-          HttpStatus.BAD_REQUEST,
-        );
+        throw new InvalidRbacReferenceException('Vai trò không tồn tại hoặc đã vô hiệu hóa');
       this.assertGranted(
         await this.repo.roleCodes([...user.role_ids, ...dto.role_ids], m),
         granted,
@@ -162,7 +166,9 @@ export class RbacService {
         resource_id: id,
         details: { before: user.role_ids, after: dto.role_ids },
       });
-      return this.repo.user(id, m);
+      const updated = await this.repo.user(id, m);
+      if (!updated) throw new RbacUserNotFoundException();
+      return this.mapper.toUser(updated);
     });
   }
 }

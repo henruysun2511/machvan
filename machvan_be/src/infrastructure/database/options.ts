@@ -1,3 +1,7 @@
+import { Role } from '../../modules/rbac/entities/role.entity';
+import { PermissionEntity } from '../../modules/rbac/entities/permission.entity';
+import { RolePermission } from '../../modules/rbac/entities/role-permission.entity';
+import { UserRole } from '../../modules/rbac/entities/user-role.entity';
 import { DynamicRbac1798000000003 } from './migrations/1798000000003-dynamic-rbac';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { AuditEvent } from '../../common/audit/audit-event.entity';
@@ -17,7 +21,16 @@ export function databaseOptions(): PostgresConnectionOptions {
     poolSize: config.poolSize,
     connectTimeoutMS: config.connectTimeoutMs,
     extra: { statement_timeout: config.statementTimeoutMs },
-    entities: [Product, User, AuthSession, AuditEvent],
+    entities: [
+      Product,
+      User,
+      AuthSession,
+      AuditEvent,
+      Role,
+      PermissionEntity,
+      RolePermission,
+      UserRole,
+    ],
     migrations: [
       CreateProducts1798000000000,
       CreateAuth1798000000001,
