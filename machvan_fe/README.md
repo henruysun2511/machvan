@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Web app: http://localhost:5173. Tạo .env.local từ .env.example nếu cần đổi base URL, mặc định NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1. Env công khai chỉ đọc trong src/config/api.config.ts; apiClient sử dụng siteConfig. Không sử dụng secret backend ở frontend.
+Web app: http://localhost:3000. Tạo .env.local từ .env.example nếu cần đổi base URL, mặc định NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1. Env công khai chỉ đọc trong src/config/api.config.ts; apiClient sử dụng siteConfig. Không sử dụng secret backend ở frontend.
 
 ## Kiểm tra
 

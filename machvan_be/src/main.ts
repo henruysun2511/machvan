@@ -8,6 +8,7 @@ async function main() {
   const app = await createApp();
   app.enableShutdownHooks();
   await app.listen(port);
+  Logger.log(`Backend đã khởi động thành công tại cổng ${port}`, 'Bootstrap');
   if (swaggerEnabled) {
     Logger.log(`Swagger: http://localhost:${port}/api/docs`, 'Bootstrap');
   }
