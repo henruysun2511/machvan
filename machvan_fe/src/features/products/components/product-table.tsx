@@ -39,10 +39,8 @@ export function ProductTable({ items, canWrite, onView, onEdit, onDelete }: Prod
       <TableBody>
         {items.map((item) => (
           <TableRow key={item.id}>
-            <TableCell className="font-mono text-xs font-medium text-slate-700">
-              {item.sku}
-            </TableCell>
-            <TableCell className="font-medium text-slate-900">
+            <TableCell className="font-mono text-xs font-medium text-ink">{item.sku}</TableCell>
+            <TableCell className="font-medium text-ink">
               <button
                 type="button"
                 onClick={() => onView(item.id)}
@@ -51,11 +49,11 @@ export function ProductTable({ items, canWrite, onView, onEdit, onDelete }: Prod
                 {item.name}
               </button>
             </TableCell>
-            <TableCell className="text-slate-600">{item.category ?? '—'}</TableCell>
-            <TableCell className="text-right font-medium text-slate-900">
+            <TableCell className="text-muted">{item.category ?? '—'}</TableCell>
+            <TableCell className="text-right font-medium text-ink">
               {formatVnd(item.price_vnd)}
             </TableCell>
-            <TableCell className="text-right text-slate-700">{item.stock}</TableCell>
+            <TableCell className="text-right text-ink">{item.stock}</TableCell>
             <TableCell>
               <ProductStatusBadge status={item.status} />
             </TableCell>
@@ -84,7 +82,7 @@ export function ProductTable({ items, canWrite, onView, onEdit, onDelete }: Prod
                       size="icon"
                       onClick={() => onDelete(item)}
                       title="Xóa"
-                      className="hover:bg-red-50 hover:text-red-600"
+                      className="hover:bg-danger-soft hover:text-danger"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

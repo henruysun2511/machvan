@@ -32,7 +32,7 @@ export function ProductDeleteDialog({ product, onClose }: ProductDeleteDialogPro
         product && (
           <>
             Bạn có chắc muốn xóa sản phẩm{' '}
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-ink">
               {product.sku} — {product.name}
             </span>
             ? Thao tác này không thể hoàn tác trên giao diện.

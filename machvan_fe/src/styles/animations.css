@@ -1,0 +1,5 @@
+@keyframes mv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.mv-skeleton { background: linear-gradient(90deg,var(--color-soft) 25%,#e1e8f7 50%,var(--color-soft) 75%); background-size: 200% 100%; animation: mv-shimmer 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

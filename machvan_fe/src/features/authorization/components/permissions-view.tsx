@@ -6,7 +6,7 @@ import { usePermissionsQuery } from '../queries/use-permissions-query';
 import { PermissionTable } from './permission-table';
 export function PermissionsView() {
   const filter = useAuthorizationFilter();
-  const { data, isLoading, isFetching, isError } = usePermissionsQuery(filter.params);
+  const { data, isLoading, isFetching, isError, refetch } = usePermissionsQuery(filter.params);
 
   return (
     <div className="space-y-6">
@@ -18,13 +18,13 @@ export function PermissionsView() {
         searchInput={filter.searchInput}
         onSearchChange={filter.setSearchInput}
       />
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
         {isLoading ? (
           <LoadingState message="Đang tải dữ liệu..." />
         ) : isError ? (
-          <ErrorState message="Không thể tải dữ liệu." />
+          <ErrorState onRetry={() => void refetch()} message="Không thể tải dữ liệu." />
         ) : !data?.items.length ? (
-          <EmptyState message="Không có kết quả." />
+          <EmptyState filtered={Boolean(filter.searchInput)} message="Không có kết quả." />
         ) : (
           <PermissionTable items={data.items} />
         )}

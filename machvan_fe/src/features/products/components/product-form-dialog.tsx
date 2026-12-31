@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Dialog, FormField, Input, Select, Textarea } from '@/components/ui';
+import { Checkbox, Button, Dialog, FormField, Input, Select, Textarea } from '@/components/ui';
 import { applyFormApiError } from '@/lib/form-error';
 import { getApiErrorCode } from '@/lib/api-error';
 import { productFormSchema, type ProductFormValues } from '../schemas/product.schema';
@@ -151,17 +151,13 @@ export function ProductFormDialog({ open, product, onClose }: ProductFormDialogP
           <Textarea rows={3} {...register('description')} />
         </FormField>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            {...register('is_featured')}
-            className="h-4 w-4 rounded border-slate-300"
-          />
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <Checkbox {...register('is_featured')} />
           Sản phẩm nổi bật
         </label>
 
         {errors.root?.message && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {errors.root.message}
           </p>
         )}

@@ -32,7 +32,7 @@ export function ConfirmDialog({
       maxWidthClass="max-w-md"
       dismissDisabled={isPending}
     >
-      <div className="text-sm text-slate-600">{description}</div>
+      <div className="text-sm text-muted">{description}</div>
 
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" disabled={isPending} onClick={onClose}>

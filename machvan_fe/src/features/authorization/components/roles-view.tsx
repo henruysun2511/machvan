@@ -15,7 +15,7 @@ import { RoleDeleteDialog } from './role-delete-dialog';
 import { RolePermissionsDialog } from './role-permissions-dialog';
 export function RolesView() {
   const filter = useAuthorizationFilter();
-  const { data, isLoading, isFetching, isError } = useRolesQuery(filter.params);
+  const { data, isLoading, isFetching, isError, refetch } = useRolesQuery(filter.params);
   const canWrite = usePermission(Permission.ROLE_WRITE);
   const canDelete = usePermission(Permission.ROLE_DELETE);
   const canAssign = usePermission(Permission.ROLE_ASSIGN_PERMISSIONS, Permission.PERMISSION_READ);
@@ -40,13 +40,13 @@ export function RolesView() {
         searchInput={filter.searchInput}
         onSearchChange={filter.setSearchInput}
       />
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
         {isLoading ? (
           <LoadingState message="Đang tải dữ liệu..." />
         ) : isError ? (
-          <ErrorState message="Không thể tải dữ liệu." />
+          <ErrorState onRetry={() => void refetch()} message="Không thể tải dữ liệu." />
         ) : !data?.items.length ? (
-          <EmptyState message="Không có kết quả." />
+          <EmptyState filtered={Boolean(filter.searchInput)} message="Không có kết quả." />
         ) : (
           <RoleTable
             items={data.items}

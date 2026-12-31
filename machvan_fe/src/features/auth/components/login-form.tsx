@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,6 +15,7 @@ import { loginSession } from '../utils/refresh-session';
 export function LoginForm() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -45,25 +47,40 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           {...register('email')}
-          placeholder="admin@machvan.vn"
+          placeholder="ten@donvi.vn"
+          className="min-h-12 bg-soft"
         />
       </FormField>
 
-      <FormField label="Mật khẩu" error={errors.password?.message}>
-        <Input
-          type="password"
-          autoComplete="current-password"
-          {...register('password')}
-          placeholder="••••••••"
-        />
-      </FormField>
+      <div className="relative">
+        <FormField label="Mật khẩu" error={errors.password?.message}>
+          <Input
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            {...register('password')}
+            placeholder="••••••••"
+            className="min-h-12 bg-soft pr-12"
+          />
+        </FormField>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute right-1.5 top-7"
+          aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          aria-pressed={showPassword}
+          onClick={() => setShowPassword((v) => !v)}
+        >
+          {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </Button>
+      </div>
 
       {errors.root?.message && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" disabled={submitting} className="w-full py-2.5">
+      <Button type="submit" disabled={submitting} className="w-full min-h-12">
         {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
       </Button>
     </form>

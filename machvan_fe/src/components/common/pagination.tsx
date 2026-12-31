@@ -26,7 +26,7 @@ export function Pagination({
   if (total <= 0) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm text-muted">
       <span>
         Trang {page} / {totalPages} ({total} {itemLabel}){isFetching ? ' · Đang cập nhật...' : ''}
       </span>

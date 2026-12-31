@@ -1,0 +1,43 @@
+.mv-admin { min-height: 100dvh; background: var(--color-primary); padding: 20px 16px; }
+.mv-shell { max-width: 1500px; min-height: calc(100dvh - 40px); margin: auto; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-shell); background: white; box-shadow: var(--shadow-shell); }
+.mv-shell-body { flex: 1; display: flex; min-width: 0; }
+.mv-sidebar { flex: 0 0 232px; background: var(--color-primary); color: white; border-top-right-radius: 56px; padding: 26px 14px 22px; }
+.mv-main { flex: 1; min-width: 0; padding: 14px 26px 28px; }
+.mv-folder { position: relative; isolation: isolate; padding-top: 16px; display: flex; flex-direction: column; color: var(--folder-ink, var(--color-primary-dark)); }
+.mv-folder::before { content: ""; position: absolute; left: 0; top: 0; width: 46%; height: 17px; clip-path: polygon(0 0,78% 0,100% 100%,0 100%); background: var(--folder, var(--color-folder-pale)); border-top-left-radius: 12px; }
+.mv-folder::after { content: ""; position: absolute; z-index: -1; left: 14px; right: 14px; top: 8px; height: 30px; border-radius: 8px; background: white; border: 1px solid var(--color-line); transform: rotate(-1.5deg); transition: transform .2s; }
+.mv-folder-face { position: relative; flex: 1; min-height: 156px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 18px; border-radius: 0 18px 18px 18px; background: var(--folder, var(--color-folder-pale)); box-shadow: 0 12px 24px rgb(27 37 64 / 14%); }
+.mv-folder:hover::after, .mv-folder:focus-visible::after { transform: translateY(-8px) rotate(-3deg); }
+.mv-folder-blue { --folder: var(--color-primary); --folder-ink: white; }
+.mv-folder-warm { --folder: var(--color-folder-warm); --folder-ink: var(--color-warning); }
+.mv-folder-pink { --folder: var(--color-folder-pink); --folder-ink: var(--color-danger); }
+.mv-auth { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #e8eef6; }
+.mv-login { display: flex; flex-wrap: wrap; width: 100%; max-width: 1080px; background: white; overflow: hidden; border-radius: var(--radius-shell); box-shadow: var(--shadow-shell); }
+.mv-login-intro { flex: 1 1 440px; background: var(--color-primary); color: white; display: flex; flex-direction: column; padding: 40px 40px 0; border-bottom-right-radius: 72px; }
+.mv-login-form { flex: 1 1 340px; display: flex; flex-direction: column; justify-content: center; padding: 56px 44px; }
+.mv-login-art { width: 100%; max-width: 420px; margin: auto auto 0; }
+.mv-login-art .fd { transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+.mv-login:has(input[name=email]:focus) .mv-email-folder,
+.mv-login:has(input[name=email]:not(:placeholder-shown)) .mv-email-folder { transform: translate(-55px,-100px); }
+.mv-login:has(input[name=password]:focus) .mv-password-folder,
+.mv-login:has(input[name=password]:not(:placeholder-shown)) .mv-password-folder { transform: translate(48px,-72px); }
+@media (max-width: 760px) {
+  .mv-admin { padding: 8px; }
+  .mv-shell { min-height: calc(100dvh - 16px); border-radius: 18px; }
+  .mv-shell-body { flex-direction: column; }
+  .mv-sidebar { flex: auto; border-radius: 0 0 24px 0; padding: 10px 12px; }
+  .mv-main { padding: 16px 14px 24px; }
+  .mv-auth { padding: 10px; }
+  .mv-login-intro { padding: 24px 24px 0; border-bottom-right-radius: 40px; }
+  .mv-login-form { padding: 32px 24px; }
+  .mv-login-art { max-width: 260px; }
+}
+.mv-special { min-height: 100dvh; display: flex; flex-direction: column; padding-inline: 16px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+.mv-special-404 { background: #eef4fd; color: #14233f; }
+.mv-special-500 { background: #fff7ee; color: #14233f; }
+.mv-error-number { display: flex; align-items: center; justify-content: center; gap: clamp(4px,2vw,24px); color: #12438f; }
+.mv-error-number span { font-size: clamp(78px,19vw,220px); font-weight: 800; line-height: 1; }
+.mv-error-number img { width: clamp(105px,30vw,256px); height: auto; }
+.mv-progress::-webkit-progress-bar { background: var(--color-soft); border-radius: 999px; }
+.mv-progress::-webkit-progress-value { background: var(--color-primary); border-radius: 999px; }
+.mv-progress::-moz-progress-bar { background: var(--color-primary); border-radius: 999px; }

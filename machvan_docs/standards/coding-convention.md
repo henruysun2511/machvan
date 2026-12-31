@@ -40,3 +40,7 @@ Giữ statusCode trong envelope hiện tại. Không đổi casing của API ho�
 ## Kiểm tra mã nguồn
 
 ESLint flat config dùng chung quy tắc cấm import trùng, debugger và biến không sử dụng; Prettier chuẩn hóa single quote, dấu chấm phẩy, trailing comma, 2 spaces. Chạy npm run lint và npm run format:check trước commit.
+
+### Design system frontend
+
+Dùng semantic token và primitive từ design system; không hardcode bảng màu Tailwind theo từng feature, không duplicate dialog, state, button hoặc status badge. Layout chỉ nhận quyền đã lọc; không gắn tên role để cấp quyền. Xem [Design system](design-system.md).

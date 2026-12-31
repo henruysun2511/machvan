@@ -9,7 +9,7 @@ export default function AdminPage() {
     if (first) router.replace(first);
   }, [first, router]);
   return first ? (
-    <p className="text-sm text-slate-500">Đang chuyển hướng...</p>
+    <p className="text-sm text-muted">Đang chuyển hướng...</p>
   ) : (
     <ForbiddenView link={false} />
   );

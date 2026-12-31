@@ -1,7 +1,7 @@
 'use client';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Dialog } from '@/components/ui';
+import { Checkbox, Button, Dialog } from '@/components/ui';
 import { ErrorState, LoadingState } from '@/components/common';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
 import { applyFormApiError } from '@/lib/form-error';
@@ -55,18 +55,17 @@ export function RolePermissionsDialog({ role, onClose }: RolePermissionsDialogPr
       {query.isPending ? (
         <LoadingState />
       ) : query.isError ? (
-        <ErrorState message="Không thể tải danh mục quyền" />
+        <ErrorState onRetry={() => void query.refetch()} message="Không thể tải danh mục quyền" />
       ) : (
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           {groups.map((group) => (
-            <fieldset key={group} className="rounded-lg border border-slate-200 p-3">
+            <fieldset key={group} className="rounded-lg border border-line p-3">
               <legend className="px-1 text-sm font-semibold">{group}</legend>
               {catalog
                 .filter((p) => p.module === group)
                 .map((p) => (
                   <label key={p.id} className="flex items-start gap-3 py-2 text-sm">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={selected.includes(p.id)}
                       disabled={
                         blocked ||
@@ -86,17 +85,17 @@ export function RolePermissionsDialog({ role, onClose }: RolePermissionsDialogPr
                     />
                     <span>
                       {p.name}
-                      <span className="block font-mono text-xs text-slate-500">{p.code}</span>
+                      <span className="block font-mono text-xs text-muted">{p.code}</span>
                     </span>
                   </label>
                 ))}
             </fieldset>
           ))}
           {blocked && (
-            <p className="text-sm text-red-600">Bạn không có đủ quyền để sửa vai trò này.</p>
+            <p className="text-sm text-danger">Bạn không có đủ quyền để sửa vai trò này.</p>
           )}
           {(errors.permission_ids?.message || errors.root?.message) && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger">
               {errors.permission_ids?.message || errors.root?.message}
             </p>
           )}

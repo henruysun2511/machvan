@@ -1,5 +1,6 @@
 'use client';
 import {
+  Badge,
   Button,
   Table,
   TableBody,
@@ -35,7 +36,11 @@ export function AuthorizationUserTable({
         {items.map((u) => (
           <TableRow key={u.id}>
             <TableCell>{u.email}</TableCell>
-            <TableCell>{u.is_active ? 'Hoạt động' : 'Vô hiệu hóa'}</TableCell>
+            <TableCell>
+              <Badge tone={u.is_active ? 'success' : 'neutral'}>
+                {u.is_active ? 'Hoạt động' : 'Vô hiệu hóa'}
+              </Badge>
+            </TableCell>
             <TableCell>
               {roles
                 ? u.role_ids.map((id) => roles.find((r) => r.id === id)?.name ?? id).join(', ') ||

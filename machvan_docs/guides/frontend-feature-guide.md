@@ -66,3 +66,7 @@ Không gọi process.env trong feature. apiClient dùng siteConfig.apiBaseUrl �
 - [ ] Vitest, typecheck, Next build pass; kiểm tra UI thủ công nếu có sửa giao diện.
 
 Import PermissionGuard ở page, usePermission hoặc Can ở action từ public entry `@/features/authorization`; Can có file riêng. Khai báo permission cho navigation và dùng useAuthorizedNavigation ở menu/redirect. AuthorizationInitializer quản lý đồng bộ quyền, app/providers lắp ghép với AuthInitializer. Không dùng role code để bật menu/nút. Backend vẫn quyết định quyền và scope; lỗi 403 không retry mutation. [RBAC](../standards/authorization-audit.md).
+
+## Giao diện thống nhất
+
+Tạo feature theo Products; import component từ `@/components/ui`, `@/components/common`, dùng token semantic thay vì mã màu. Mỗi component độc lập một file; compound Table giữ API chung. Tách primitive khỏi nghiệp vụ, không import UI prototype JavaScript. Đăng ký route thật trong config/navigation với permission identifier do BE định nghĩa; menu, submenu và tìm chức năng tự lọc quyền. Xem [UI component guide](ui-component-guide.md) và [Design system](../standards/design-system.md).

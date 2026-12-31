@@ -8,3 +8,4 @@ export * from './components/auth-initializer';
 export * from './components/auth-guard';
 export * from './components/guest-only';
 export * from './components/login-form';
+export * from './components/login-intro';

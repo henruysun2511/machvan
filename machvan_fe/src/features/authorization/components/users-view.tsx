@@ -12,7 +12,9 @@ import { AuthorizationUserTable } from './authorization-user-table';
 import { UserRolesDialog } from './user-roles-dialog';
 export function UsersView() {
   const filter = useAuthorizationFilter();
-  const { data, isLoading, isFetching, isError } = useAuthorizationUsersQuery(filter.params);
+  const { data, isLoading, isFetching, isError, refetch } = useAuthorizationUsersQuery(
+    filter.params,
+  );
   const readRoles = usePermission(Permission.ROLE_READ);
   const canAssign = usePermission(Permission.USER_ASSIGN_ROLES, Permission.ROLE_READ);
   const roles = useAllRolesQuery(readRoles);
@@ -27,13 +29,13 @@ export function UsersView() {
         searchInput={filter.searchInput}
         onSearchChange={filter.setSearchInput}
       />
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
         {isLoading ? (
           <LoadingState message="Đang tải dữ liệu..." />
         ) : isError ? (
-          <ErrorState message="Không thể tải dữ liệu." />
+          <ErrorState onRetry={() => void refetch()} message="Không thể tải dữ liệu." />
         ) : !data?.items.length ? (
-          <EmptyState message="Không có kết quả." />
+          <EmptyState filtered={Boolean(filter.searchInput)} message="Không có kết quả." />
         ) : (
           <AuthorizationUserTable
             items={data.items}

@@ -18,7 +18,7 @@ import { ProductTable } from './product-table';
 export function ProductsView() {
   const canWrite = usePermission(Permission.PRODUCT_WRITE);
   const filter = useProductsFilter();
-  const { data, isLoading, isFetching, isError } = useProductsQuery(filter.params);
+  const { data, isLoading, isFetching, isError, refetch } = useProductsQuery(filter.params);
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -59,13 +59,16 @@ export function ProductsView() {
         onSortByChange={filter.setSortBy}
       />
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
         {isLoading ? (
           <LoadingState message="Đang tải danh sách sản phẩm..." />
         ) : isError ? (
-          <ErrorState message="Không thể tải danh sách sản phẩm." />
+          <ErrorState onRetry={() => void refetch()} message="Không thể tải danh sách sản phẩm." />
         ) : !data?.items.length ? (
-          <EmptyState message="Chưa có sản phẩm nào phù hợp." />
+          <EmptyState
+            filtered={Boolean(filter.searchInput)}
+            message="Chưa có sản phẩm nào phù hợp."
+          />
         ) : (
           <ProductTable
             items={data.items}

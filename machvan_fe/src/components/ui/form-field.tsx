@@ -21,7 +21,7 @@ export function FormField({ label, error, required, className, children }: FormF
   const errorId = `${id}-error`;
   return (
     <div className={cn(className)}>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink">
         {label}
         {required ? ' *' : ''}
       </label>
@@ -36,7 +36,7 @@ export function FormField({ label, error, required, className, children }: FormF
           })
         : children}
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
+        <p id={errorId} role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
       )}

@@ -16,6 +16,7 @@
 | [API Convention](standards/api-convention.md) | HTTP, response, pagination, validation, Swagger |
 | [Error Codes](standards/error-codes.md) | Danh mục mã lỗi thực tế |
 | [Coding Convention](standards/coding-convention.md) | Đặt tên, tổ chức code, trách nhiệm các tầng |
+| [Design System](standards/design-system.md) | UI tokens, layout, trạng thái, accessibility |
 | [Database Convention](standards/database-convention.md) | Entity, migration, transaction, soft delete, row_version |
 | [Security Convention](standards/security-convention.md) | Xác thực, phân quyền, bí mật, logging |
 | [Configuration Convention](standards/configuration-convention.md) | Biến môi trường, phân tầng config, yêu cầu validation |
@@ -26,6 +27,7 @@
 |---|---|
 | [Backend Module Guide](guides/backend-module-guide.md) | Tạo module theo Products |
 | [Frontend Feature Guide](guides/frontend-feature-guide.md) | Tạo feature kết nối API |
+| [UI Component Guide](guides/ui-component-guide.md) | Component dùng chung và ví dụ triển khai |
 | [Testing Guide](guides/testing-guide.md) | Unit, E2E, contract, CI |
 | [Local Development Guide](guides/local-development-guide.md) | Cài đặt, cấu hình, chạy, kiểm tra |
 | [API Migration Guide](guides/api-migration-guide.md) | Tương thích API cũ/mới và rollback |

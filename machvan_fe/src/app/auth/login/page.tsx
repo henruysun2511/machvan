@@ -1,12 +1,17 @@
-import { GuestOnly, LoginForm } from '@/features/auth';
-
+import { GuestOnly, LoginForm, LoginIntro } from '@/features/auth';
 export default function LoginPage() {
   return (
     <GuestOnly>
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">Mạch Văn Admin</h1>
-        <p className="mt-1 mb-6 text-sm text-slate-500">Đăng nhập để quản lý sản phẩm</p>
-        <LoginForm />
+      <div className="mv-login">
+        <LoginIntro />
+        <section className="mv-login-form">
+          <h2 className="mb-1 text-3xl font-extrabold text-primary-dark">Đăng nhập</h2>
+          <p className="mb-6 text-sm text-muted">Dùng tài khoản được đơn vị cấp.</p>
+          <LoginForm />
+          <p className="mt-5 text-sm text-muted">
+            Chưa có tài khoản? Liên hệ quản trị viên của đơn vị.
+          </p>
+        </section>
       </div>
     </GuestOnly>
   );

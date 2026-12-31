@@ -1,7 +1,7 @@
 'use client';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Dialog, FormField, Input, Textarea } from '@/components/ui';
+import { Checkbox, Button, Dialog, FormField, Input, Textarea } from '@/components/ui';
 import { applyFormApiError } from '@/lib/form-error';
 import { getApiErrorCode } from '@/lib/api-error';
 import { roleFormSchema, type RoleFormValues } from '../schemas/role.schema';
@@ -75,16 +75,12 @@ export function RoleFormDialog({ role, onClose }: RoleFormDialogProps) {
         </FormField>
         {role && (
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              {...register('is_active')}
-              disabled={role.is_system || role.is_default}
-            />
+            <Checkbox {...register('is_active')} disabled={role.is_system || role.is_default} />
             Hoạt động
           </label>
         )}
         {errors.root?.message && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {errors.root.message}
           </p>
         )}

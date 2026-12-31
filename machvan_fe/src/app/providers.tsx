@@ -15,7 +15,17 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthInitializer>
         <AuthorizationInitializer>{children}</AuthorizationInitializer>
       </AuthInitializer>
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster
+        position="bottom-right"
+        closeButton
+        theme="light"
+        toastOptions={{
+          classNames: {
+            toast: '!rounded-control !border-line !bg-ink !text-white',
+            description: '!text-white/90',
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

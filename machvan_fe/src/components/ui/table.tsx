@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return (
     <div className="overflow-x-auto">
-      <table className={cn('w-full text-left text-sm', className)} {...props} />
+      <table className={cn('w-full min-w-[640px] text-left text-sm', className)} {...props} />
     </div>
   );
 }
@@ -17,21 +17,18 @@ export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElem
 export function TableHeader({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn(
-        'border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500',
-        className,
-      )}
+      className={cn('border-b border-line bg-soft text-xs font-bold text-muted', className)}
       {...props}
     />
   );
 }
 
 export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={cn('divide-y divide-slate-100', className)} {...props} />;
+  return <tbody className={cn('divide-y divide-soft', className)} {...props} />;
 }
 
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn('hover:bg-slate-50/70', className)} {...props} />;
+  return <tr className={cn('hover:bg-canvas', className)} {...props} />;
 }
 
 export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {

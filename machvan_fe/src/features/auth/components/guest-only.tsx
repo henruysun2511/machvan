@@ -16,7 +16,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   }, [status, router]);
 
   if (status === 'loading' || status === 'authenticated') {
-    return <div className="text-sm text-slate-500">Đang chuyển hướng...</div>;
+    return <div className="text-sm text-muted">Đang chuyển hướng...</div>;
   }
 
   return <>{children}</>;

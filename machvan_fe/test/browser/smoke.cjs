@@ -28,11 +28,27 @@ if (!password || !accountA || !accountB || accountA === accountB)
     }
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
+    async function checkResponsive(target, label) {
+      for (const width of [1440, 768, 360]) {
+        await target.setViewportSize({ width, height: 900 });
+        await target.evaluate(() => document.fonts.ready);
+        assert.ok(
+          await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          label + ' overflow at ' + width,
+        );
+        if (process.env.SMOKE_SCREENSHOT_DIR)
+          await target.screenshot({
+            path: process.env.SMOKE_SCREENSHOT_DIR + '/' + label + '-' + width + '.png',
+            fullPage: true,
+          });
+      }
+      await target.setViewportSize({ width: 1440, height: 900 });
+    }
     const sku = 'SMOKE-' + randomUUID().slice(0, 8).toUpperCase();
     const name = 'Smoke ' + sku;
     async function login(target, email) {
-      await target.getByLabel('Email').fill(email);
-      await target.getByLabel('Mật khẩu').fill(password);
+      await target.getByLabel('Email', { exact: true }).fill(email);
+      await target.getByLabel('Mật khẩu', { exact: true }).fill(password);
       await target.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
       await target.getByRole('heading', { name: 'Quản lý sản phẩm' }).waitFor();
     }
@@ -40,8 +56,15 @@ if (!password || !accountA || !accountB || accountA === accountB)
       await target.getByRole('button', { name: 'Đăng xuất' }).click();
       await target.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor();
     }
+    const missing = await page.goto(base + '/nonexistent-smoke-page');
+    assert.equal(missing.status(), 404);
+    await page.getByRole('heading', { name: 'Không tìm thấy trang' }).waitFor();
+    await checkResponsive(page, '404');
     await page.goto(base + '/auth/login');
+    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor();
+    await checkResponsive(page, 'login');
     await login(page, accountA);
+    await checkResponsive(page, 'products');
     await page.getByRole('button', { name: 'Thêm sản phẩm' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('SKU').fill(sku);
@@ -52,6 +75,9 @@ if (!password || !accountA || !accountB || accountA === accountB)
     // Create a database-managed read-only role and assign it using the real UI.
     const roleCode = 'smoke-' + randomUUID().slice(0, 8);
     const roleName = 'Read only ' + roleCode;
+    await page.getByRole('link', { name: 'Hệ thống', exact: true }).click();
+    await page.getByRole('heading', { name: 'Hệ thống', exact: true }).waitFor();
+    await checkResponsive(page, 'submenu');
     await page.getByRole('link', { name: 'Vai trò', exact: true }).click();
     await page.getByRole('button', { name: 'Tạo vai trò' }).click();
     await dialog.getByLabel('Mã vai trò').fill(roleCode);
@@ -93,8 +119,10 @@ if (!password || !accountA || !accountB || accountA === accountB)
     assert.equal(await page.getByRole('cell', { name: sku, exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Thêm sản phẩm' }).count(), 0);
     assert.equal(await page.getByRole('link', { name: 'Vai trò', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Hệ thống', exact: true }).count(), 0);
     await page.goto(base + '/admin/roles');
     await page.getByRole('heading', { name: 'Không có quyền truy cập (403)' }).waitFor();
+    await checkResponsive(page, '403');
 
     await logout(page);
     await login(page, accountA);

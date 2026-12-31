@@ -1,5 +1,6 @@
 'use client';
 import {
+  Badge,
   Button,
   Table,
   TableBody,
@@ -44,11 +45,15 @@ export function RoleTable({
             <TableCell className="font-mono">{r.code}</TableCell>
             <TableCell>
               {r.name}
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-muted">
                 {r.is_default ? 'Mặc định' : r.is_system ? 'Hệ thống' : r.description}
               </span>
             </TableCell>
-            <TableCell>{r.is_active ? 'Hoạt động' : 'Vô hiệu hóa'}</TableCell>
+            <TableCell>
+              <Badge tone={r.is_active ? 'success' : 'neutral'}>
+                {r.is_active ? 'Hoạt động' : 'Vô hiệu hóa'}
+              </Badge>
+            </TableCell>
             <TableCell>{r.permission_ids.length}</TableCell>
             <TableCell>
               <div className="flex flex-wrap gap-2">

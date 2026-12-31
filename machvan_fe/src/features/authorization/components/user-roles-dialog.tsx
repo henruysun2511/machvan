@@ -1,7 +1,7 @@
 'use client';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Dialog } from '@/components/ui';
+import { Checkbox, Button, Dialog } from '@/components/ui';
 import { ErrorState, LoadingState } from '@/components/common';
 import { applyFormApiError } from '@/lib/form-error';
 import { getApiErrorCode } from '@/lib/api-error';
@@ -48,13 +48,12 @@ export function UserRolesDialog({ user, onClose }: UserRolesDialogProps) {
       {query.isPending ? (
         <LoadingState />
       ) : query.isError ? (
-        <ErrorState message="Không thể tải vai trò" />
+        <ErrorState onRetry={() => void query.refetch()} message="Không thể tải vai trò" />
       ) : (
         <form className="space-y-3" onSubmit={handleSubmit(onSubmit)}>
           {query.data.map((r) => (
             <label className="flex gap-2 text-sm" key={r.id}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.includes(r.id)}
                 disabled={mutation.isPending || (!r.is_active && !user.role_ids.includes(r.id))}
                 onChange={(e) =>
@@ -69,7 +68,7 @@ export function UserRolesDialog({ user, onClose }: UserRolesDialogProps) {
             </label>
           ))}
           {(errors.role_ids?.message || errors.root?.message) && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger">
               {errors.role_ids?.message || errors.root?.message}
             </p>
           )}

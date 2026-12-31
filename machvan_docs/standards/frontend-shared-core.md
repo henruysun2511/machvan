@@ -8,3 +8,7 @@
 - Các UI cho tài liệu, cây thư mục, upload, metadata triển khai khi có use case cụ thể. API types vẫn khai báo TypeScript thủ công; kiểm tra contract thông qua backend HTTP/OpenAPI và frontend service tests.
 
 - Quyền lấy từ hồ sơ auth hiện hành. usePermission/Can/PermissionGuard và useAuthorizedNavigation trong authorization kiểm tra mã hành động, không role code. AuthorizationInitializer quản lý chu kỳ đồng bộ profile, focus và callback 403; AuthInitializer chỉ quản lý phiên. 403 FORBIDDEN_PERMISSION kích hoạt sync /auth/me, không retry mutation. RBAC dùng version để phát hiện xung đột; đóng dialog và mở dữ liệu mới nếu 409.
+
+## Style và trạng thái dùng chung
+
+Các primitive, layout và state được chuẩn hóa theo machvan_ui; xem [Design system](design-system.md), [UI component guide](../guides/ui-component-guide.md). Các state query có retry bằng refetch thật; không thay đổi API contract.

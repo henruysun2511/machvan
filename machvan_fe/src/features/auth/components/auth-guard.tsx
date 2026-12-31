@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui';
+import { ErrorState, LoadingState } from '@/components/common';
 import { ROUTES } from '@/constants/routes';
 import { useAuthStore } from '../store/use-auth-store';
 import { initSession } from '../utils/refresh-session';
@@ -20,19 +20,19 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (status === 'error') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-4 text-center">
-        <p className="text-sm text-slate-600">
-          Không thể kết nối máy chủ để khôi phục phiên đăng nhập.
-        </p>
-        <Button onClick={() => void initSession()}>Thử lại</Button>
+      <div className="grid min-h-screen place-items-center p-4">
+        <ErrorState
+          message="Không thể kết nối máy chủ để khôi phục phiên đăng nhập."
+          onRetry={() => void initSession()}
+        />
       </div>
     );
   }
 
   if (status !== 'authenticated') {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
-        Đang kiểm tra phiên đăng nhập...
+      <div className="mx-auto mt-20 max-w-lg">
+        <LoadingState message="Đang kiểm tra phiên đăng nhập..." />
       </div>
     );
   }
