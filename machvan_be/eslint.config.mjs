@@ -14,4 +14,16 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
+  {
+    files: ['src/modules/**/controllers/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{ name: 'typeorm', message: 'Controller chỉ gọi service, không truy cập database.' }],
+        patterns: [{
+          group: ['**/repositories/**'],
+          message: 'Controller chỉ gọi service, không gọi repository trực tiếp.',
+        }],
+      }],
+    },
+  },
 ];

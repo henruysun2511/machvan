@@ -1,4 +1,3 @@
-import { registerRefreshHandler } from '@/lib/api-client';
 import { ApiError, toApiError } from '@/lib/api-error';
 import { authService } from '../services/auth.service';
 import { useAuthStore } from '../store/use-auth-store';
@@ -104,4 +103,3 @@ export function syncLoginSession() {
   useAuthStore.getState().clearSession('loading');
   return refreshSession();
 }
-registerRefreshHandler(refreshSession);

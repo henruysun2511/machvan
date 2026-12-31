@@ -22,7 +22,7 @@ src/
     ├── authorization/            # quyền động, vai trò, quyền và profile
     ├── users/                   # user entity, repository, service nội bộ
     ├── products/                # CRUD mẫu
-    └── health/                  # live, ready
+    └── health/                  # live, ready: controller/service/repository/DTO
 ```
 
 ## 3. Luồng request HTTP
@@ -79,3 +79,5 @@ Mỗi module mới phải có boundary, DTO/mapper và quyền phù hợp yêu c
 ## Shared core
 
 AuthorizationGuard gọi AuthorizationProfileService (export từ AuthorizationModule) để đọc union quyền từ các role active trong DB sau JWT, mặc định từ chối nếu endpoint không khai báo policy. Module `authorization` quản lý roles, permissions, user_roles, role_permissions; audit trong transaction. Xem [Authorization & Audit](../standards/authorization-audit.md).
+
+Health theo cùng ranh giới Products: HealthController gọi HealthService; HealthRepository kiểm tra kết nối DB; HealthDto giữ response công khai. Không đổi /health/live, /health/ready hoặc mã HTTP (503 khi lỗi DB).

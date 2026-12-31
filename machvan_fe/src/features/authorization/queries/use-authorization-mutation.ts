@@ -2,7 +2,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
-import { syncAuthorization } from '@/features/authorization/utils/sync-authorization';
+import { syncAuthorization } from '../utils/sync-authorization';
 import { ApiError, getApiErrorCode } from '@/lib/api-error';
 import { authorizationKeys } from './authorization-query.keys';
 

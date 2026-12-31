@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/lib/api-client';
+import { authorizationProfileService } from '@/features/authorization/services/authorization-profile.service';
 import { roleService } from '@/features/authorization/services/role.service';
 import { permissionService } from '@/features/authorization/services/permission.service';
 import { authorizationUserService } from '@/features/authorization/services/authorization-user.service';
 
-describe('RBAC services', () => {
+describe('Authorization services', () => {
   afterEach(() => vi.restoreAllMocks());
   const pagination = {
     page: 1,
@@ -14,6 +15,14 @@ describe('RBAC services', () => {
     has_next: false,
     has_previous: false,
   };
+  it('unwraps the permission profile and forwards the abort signal', async () => {
+    const profile = { id: 'user-id', permissions: ['products:read'] };
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValueOnce({ data: { data: profile } });
+    const signal = new AbortController().signal;
+    expect(await authorizationProfileService.me(signal)).toEqual(profile);
+    expect(get).toHaveBeenCalledWith('/auth/me', { signal });
+  });
+
   it('passes filters and abort signal through to the role list', async () => {
     const spy = vi
       .spyOn(apiClient, 'get')

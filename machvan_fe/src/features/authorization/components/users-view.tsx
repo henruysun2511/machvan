@@ -4,7 +4,7 @@ import { useAuthorizationFilter } from '../hooks/use-authorization-filter';
 import { AuthorizationFilters } from './authorization-filters';
 import { useState } from 'react';
 import { Permission } from '@/constants/permissions';
-import { usePermission } from '@/features/authorization/hooks/use-permission';
+import { usePermission } from '../hooks/use-permission';
 import type { AuthorizationUser } from '../types/authorization.types';
 import { useAllRolesQuery } from '../queries/use-roles-query';
 import { useAuthorizationUsersQuery } from '../queries/use-authorization-users-query';

@@ -1,3 +1,9 @@
 export { RolesView } from './components/roles-view';
 export { PermissionsView } from './components/permissions-view';
 export { UsersView } from './components/users-view';
+export { AuthorizationInitializer } from './components/authorization-initializer';
+export { PermissionGuard } from './components/permission-guard';
+export { Can } from './components/can';
+export { ForbiddenView } from './components/forbidden-view';
+export { usePermission } from './hooks/use-permission';
+export { useAuthorizedNavigation } from './hooks/use-authorized-navigation';

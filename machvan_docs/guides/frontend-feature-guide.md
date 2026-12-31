@@ -65,4 +65,4 @@ Không gọi process.env trong feature. apiClient dùng siteConfig.apiBaseUrl �
 - [ ] Không đọc env hoặc token trực tiếp ngoài cơ chế config/auth.
 - [ ] Vitest, typecheck, Next build pass; kiểm tra UI thủ công nếu có sửa giao diện.
 
-Dùng PermissionGuard ở page, usePermission hoặc Can ở action; khai báo permission cho navigation. Không dùng role code để bật menu/nút. Backend vẫn quyết định quyền và scope; lỗi 403 không retry mutation. [RBAC](../standards/authorization-audit.md).
+Import PermissionGuard ở page, usePermission hoặc Can ở action từ public entry `@/features/authorization`; Can có file riêng. Khai báo permission cho navigation và dùng useAuthorizedNavigation ở menu/redirect. AuthorizationInitializer quản lý đồng bộ quyền, app/providers lắp ghép với AuthInitializer. Không dùng role code để bật menu/nút. Backend vẫn quyết định quyền và scope; lỗi 403 không retry mutation. [RBAC](../standards/authorization-audit.md).

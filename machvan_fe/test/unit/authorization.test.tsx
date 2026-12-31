@@ -1,7 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Permission } from '@/constants/permissions';
-import { PermissionGuard, Can } from '@/features/authorization/components/permission-guard';
+import { PermissionGuard } from '@/features/authorization/components/permission-guard';
+import { Can } from '@/features/authorization/components/can';
+import { useAuthorizedNavigation } from '@/features/authorization/hooks/use-authorized-navigation';
+import { ROUTES } from '@/constants/routes';
 import { useAuthStore } from '@/features/auth/store/use-auth-store';
 import type { AuthUser } from '@/features/auth/types/auth.types';
 
@@ -41,6 +44,26 @@ describe('Dynamic authorization UI', () => {
     expect(screen.getByText('Protected content')).toBeTruthy();
     expect(screen.queryByText('Write')).toBeNull();
   });
+  it('filters navigation from current grants and reacts to revocation', () => {
+    const { result } = renderHook(useAuthorizedNavigation);
+    expect(result.current).toEqual([]);
+    act(() =>
+      useAuthStore.getState().setSession('token', {
+        ...user,
+        permissions: [Permission.PRODUCT_READ, Permission.ROLE_READ],
+      }),
+    );
+    expect(result.current.map(({ href }) => href)).toEqual([ROUTES.PRODUCTS, ROUTES.ROLES]);
+    act(() =>
+      useAuthStore.getState().setSession('token', {
+        ...user,
+        authorization_version: 2,
+        permissions: [Permission.ROLE_READ],
+      }),
+    );
+    expect(result.current.map(({ href }) => href)).toEqual([ROUTES.ROLES]);
+  });
+
   it('invalidates revision on grant changes and rejects an older profile', () => {
     const store = useAuthStore.getState();
     store.setSession('token', { ...user, permissions: [Permission.PRODUCT_READ] });

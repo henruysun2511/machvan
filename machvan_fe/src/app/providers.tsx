@@ -5,13 +5,16 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { getQueryClient } from '@/lib/query-client';
 import { AuthInitializer } from '@/features/auth';
+import { AuthorizationInitializer } from '@/features/authorization';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(getQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthInitializer>{children}</AuthInitializer>
+      <AuthInitializer>
+        <AuthorizationInitializer>{children}</AuthorizationInitializer>
+      </AuthInitializer>
       <Toaster position="top-right" richColors closeButton />
     </QueryClientProvider>
   );

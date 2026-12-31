@@ -1,4 +1,4 @@
-import { PermissionGuard } from '@/features/authorization/components/permission-guard';
+import { PermissionGuard } from '@/features/authorization';
 import { Permission } from '@/constants/permissions';
 import { ProductsView } from '@/features/products';
 

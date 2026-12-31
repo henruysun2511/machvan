@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { Permission } from '@/constants/permissions';
-import { usePermission } from '@/features/authorization/hooks/use-permission';
+import { usePermission } from '../hooks/use-permission';
 import type { Role } from '../types/authorization.types';
 import { useRolesQuery } from '../queries/use-roles-query';
 import { RoleTable } from './role-table';

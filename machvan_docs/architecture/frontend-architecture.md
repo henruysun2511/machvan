@@ -54,4 +54,4 @@ flowchart TD
 
 ## Phân quyền động
 
-Route /admin chọn trang đầu tiên được cấp quyền; /admin/roles, /admin/permissions, /admin/users quản lý RBAC. Navigation, PermissionGuard và usePermission chỉ dùng grants từ auth profile, không có role mapping. AuthInitializer đồng bộ /auth/me khi focus và mỗi 30 giây; 403 quyền trigger sync. Đổi authorization_version hoặc tập role/quyền làm tăng revision và xóa cache.
+Route /admin chọn trang đầu tiên được cấp quyền; /admin/roles, /admin/permissions, /admin/users quản lý RBAC. useAuthorizedNavigation, PermissionGuard, Can và usePermission thuộc feature authorization, chỉ dùng grants từ auth profile, không có role mapping. AuthorizationInitializer đồng bộ /auth/me khi focus và mỗi 30 giây; 403 FORBIDDEN_PERMISSION kích hoạt sync. AuthInitializer chỉ khởi tạo phiên và xử lý login/logout giữa các tab; app/providers.tsx lắp ghép hai initializer độc lập. Đổi authorization_version hoặc tập role/quyền làm tăng revision và xóa cache.

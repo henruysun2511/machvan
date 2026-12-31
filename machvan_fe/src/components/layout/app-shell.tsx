@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { navigation } from '@/config/navigation';
+import { useAuthorizedNavigation } from '@/features/authorization';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ import { logoutSession, useAuthStore } from '@/features/auth';
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  const authorizedNavigation = useAuthorizedNavigation();
 
   const handleLogout = async () => {
     try {
@@ -32,17 +33,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <span className="text-base font-bold text-slate-900">{siteConfig.name}</span>
           <div className="flex items-center gap-3">
-            {navigation
-              .filter((item) => user?.permissions?.includes(item.permission))
-              .map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="text-sm text-slate-600 hover:text-slate-900"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            {authorizedNavigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-sm text-slate-600 hover:text-slate-900"
+              >
+                {item.label}
+              </Link>
+            ))}
             <span className="text-sm text-slate-500">{user?.email ?? '—'}</span>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />

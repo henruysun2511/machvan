@@ -1,4 +1,4 @@
-import { ForbiddenView } from '@/features/authorization/components/forbidden-view';
+import { ForbiddenView } from '@/features/authorization';
 export default function ForbiddenPage() {
   return <ForbiddenView />;
 }

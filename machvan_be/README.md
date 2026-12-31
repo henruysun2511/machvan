@@ -110,3 +110,5 @@ npm start
 Chạy migration mới trước khi khởi động. Tạo tài khoản admin bằng `npm run user:create -- <email> <uuid> admin` (mã role được tra DB); tài khoản hiện hữu giữ vai trò cũ. API /auth/me, /roles, /permissions, /users dùng response chuẩn; xem [RBAC](../machvan_docs/standards/authorization-audit.md) và [migration/rollback](../machvan_docs/guides/rbac-migration-guide.md).
 
 Module/feature quản lý phân quyền tên là `authorization`. RBAC là mô hình quyền động qua PostgreSQL; tên API, migration và CLI hiện hữu không thay đổi.
+
+Health theo cấu trúc controller/service/repository/DTO; readiness truy vấn DB ở repository, giữ nguyên API và status 503.

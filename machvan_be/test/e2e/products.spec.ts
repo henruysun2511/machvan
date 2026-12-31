@@ -75,6 +75,20 @@ describe('Products HTTP API with PostgreSQL', () => {
     }
   });
 
+  it('keeps health endpoints public and returns the standard envelope', async () => {
+    for (const endpoint of ['live', 'ready']) {
+      const response = await api()
+        .get('/api/v1/health/' + endpoint)
+        .expect(200);
+      expect(response.body).toMatchObject({
+        success: true,
+        statusCode: 200,
+        data: { status: 'ok' },
+        request_id: expect.any(String),
+      });
+    }
+  });
+
   it('requires a valid token and rejects an owner supplied in the body', async () => {
     const unauthenticated = await api().get(base).expect(401);
     expect(unauthenticated.body).toMatchObject({

@@ -66,5 +66,5 @@ RBAC dùng cùng convention với module mẫu Products:
 ### Ranh giới module
 
 - Backend: `modules/authorization`, `AuthorizationModule` export `AuthorizationProfileService`; Auth và guard không gọi repository nội bộ trực tiếp. Các controller dùng `UuidParamPipe` chung với Products.
-- Frontend: `features/authorization` chứa PermissionGuard, Can, usePermission, ForbiddenView, đồng bộ profile qua service; auth chỉ quản lý phiên và kích hoạt đồng bộ.
+- Frontend: `features/authorization` chứa PermissionGuard, Can (file can.tsx riêng), usePermission, useAuthorizedNavigation, ForbiddenView, AuthorizationInitializer và đồng bộ profile qua service. AuthInitializer chỉ quản lý vòng đời phiên; app/providers.tsx lắp ghép hai initializer. Menu và /admin dùng cùng hook lọc quyền.
 - Giữ nguyên URL API, mã quyền, bảng DB, migration, mã lỗi và lệnh bootstrap hiện có; RBAC là mô hình, không phải tên module.

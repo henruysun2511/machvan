@@ -21,6 +21,9 @@ export const apiClient = axios.create({
 let refreshHandler: (() => Promise<string | null>) | null = null;
 export function registerRefreshHandler(handler: () => Promise<string | null>) {
   refreshHandler = handler;
+  return () => {
+    if (refreshHandler === handler) refreshHandler = null;
+  };
 }
 
 let permissionDeniedHandler: (() => void) | undefined;

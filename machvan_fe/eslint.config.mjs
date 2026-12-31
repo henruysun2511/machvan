@@ -14,4 +14,15 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
+  {
+    files: ['src/features/auth/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@/features/authorization', '@/features/authorization/**', '**/authorization/**', '**/authorization'],
+          message: 'Auth quản lý phiên; lắp ghép Authorization tại app/providers.',
+        }],
+      }],
+    },
+  },
 ];

@@ -33,6 +33,8 @@ Giữ statusCode trong envelope hiện tại. Không đổi casing của API ho�
 
 ## Review/Git
 
+- Dùng Products làm chuẩn; không tạo tầng/thư mục rỗng nếu không có trách nhiệm. Một component công khai có một file, export qua index.ts theo feature.
+- Auth không import Authorization; app/providers.tsx là composition root. ESLint kiểm tra ranh giới này và cấm controller import TypeORM hoặc repository trực tiếp.
 
 
 ## Kiểm tra mã nguồn
