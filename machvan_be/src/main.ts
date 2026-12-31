@@ -1,14 +1,14 @@
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { createApp } from './bootstrap';
+import { appConfig } from './config/app.config';
 
 async function main() {
-  const port = Number(process.env.PORT ?? 3000);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
+  const { port, swaggerEnabled } = appConfig();
   const app = await createApp();
   app.enableShutdownHooks();
   await app.listen(port);
-  if (process.env.NODE_ENV !== 'production') {
+  if (swaggerEnabled) {
     Logger.log(`Swagger: http://localhost:${port}/api/docs`, 'Bootstrap');
   }
 }

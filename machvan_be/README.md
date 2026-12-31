@@ -12,7 +12,7 @@ Backend NestJS, TypeScript strict, TypeORM và PostgreSQL 17. Module `products` 
 
 ## Chạy local
 
-Cần Node.js 22 trở lên và PostgreSQL 17. Từ thư mục `machvan_be`, chạy `npm ci`. Khi thiết lập một bản sao mới, chạy `npm run setup:local` để tạo `.env` với mật khẩu database và khóa JWT ngẫu nhiên. Script giữ nguyên cấu hình nếu file đã tồn tại.
+Cần Node.js 22 trở lên và PostgreSQL 17. Từ thư mục `machvan_be`, chạy `npm ci`. Khi thiết lập một bản sao mới, chạy `npm run setup:local` để tạo `.env` với mật khẩu database và khóa JWT ngẫu nhiên. Script sử dụng chế độ tạo mới; nếu file đã tồn tại sẽ báo lỗi thay vì ghi đè.
 
 **Dùng Docker Compose** để tạo database phát triển:
 
@@ -34,7 +34,7 @@ npm run --silent dev:token -- <user-uuid>
 
 Các phản hồi 200 và 201 có dạng `{ success, statusCode, message, data, timestamp, request_id }`. Client đã dùng phiên bản trả DTO trực tiếp cần đổi `body.id` thành `body.data.id`, và `body.items` thành `body.data.items` cho danh sách. Khi DELETE thành công, HTTP 204 có body rỗng.
 
-Khi request thất bại, client đọc `body.code` và `body.message`; response lỗi có `success: false`, `statusCode`, `data: null`, timestamp và request_id. Metadata phân trang nằm trong `data.pagination`; Product vẫn trả aliases cũ trong giai đoạn chuyển đổi. Xem [API convention](../docs/api-convention.md). Lỗi validation có thêm `body.field_errors` theo tên trường. Controller dùng `@CurrentUser('id')` để lấy chủ sở hữu từ JWT và `@SwaggerDoc` để khai báo DTO bên trong `data`.
+Khi request thất bại, client đọc `body.code` và `body.message`; response lỗi có `success: false`, `statusCode`, `data: null`, timestamp và request_id. Metadata phân trang nằm trong `data.pagination`; Product vẫn trả aliases cũ trong giai đoạn chuyển đổi. Xem [API convention](../docs/standards/api-convention.md). Lỗi validation có thêm `body.field_errors` theo tên trường. Controller dùng `@CurrentUser('id')` để lấy chủ sở hữu từ JWT và `@SwaggerDoc` để khai báo DTO bên trong `data`.
 
 | Method | Đường dẫn | Kết quả |
 | --- | --- | --- |
@@ -59,6 +59,10 @@ Ví dụ PATCH giữ nguyên giá và tên, đặt tồn kho bằng 0 và xóa m
 ```
 
 Request thiếu token hoặc token không hợp lệ nhận 401. Sản phẩm của tài khoản khác và sản phẩm đã xóa cùng trả 404. Nếu phiên bản cũ, API trả 409 với `PRODUCT_VERSION_CONFLICT` để client tải lại. SKU đang được dùng trả 409 với `PRODUCT_SKU_ALREADY_EXISTS`.
+
+## Cấu hình tập trung
+
+Mọi biến môi trường được đọc tại src/config/env.ts; app.config, auth.config, jwt.config, database.config và test.config cung cấp cấu hình chuyên biệt. Bootstrap chạy validation.schema.ts trước tạo app. Không đọc process.env trong feature, main, bootstrap, repository hoặc script. Xem [Configuration Convention](../docs/standards/configuration-convention.md). Backend và migration CLI cùng sử dụng databaseConfig qua databaseOptions.
 
 ## Tổ chức hạ tầng
 
@@ -91,3 +95,12 @@ npm start
 ```
 
 `npm test` chạy unit test độc lập với database. `test:e2e` cần `TEST_DATABASE_URL` trỏ tới database phát triển hoặc test có quyền tạo schema. Mỗi lần chạy, suite tạo schema ngẫu nhiên, chạy migration theo thứ tự lên/xuống/lên, gửi request HTTP rồi dọn schema. `migration:run:prod` áp dụng migration đã biên dịch cho `DATABASE_URL` trước khi khởi động bản build. Trên môi trường triển khai, cấu hình khóa JWT, issuer, audience và thông tin PostgreSQL riêng.
+
+## Tài liệu kỹ thuật hiện hành
+
+- [Mục lục docs](../docs/README.md)
+- [Backend architecture](../docs/architecture/backend-architecture.md)
+- [Module development guide](../docs/guides/backend-module-guide.md)
+- [Database convention](../docs/standards/database-convention.md)
+- [Security convention](../docs/standards/security-convention.md)
+- [Testing guide](../docs/guides/testing-guide.md)

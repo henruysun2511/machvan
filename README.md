@@ -31,14 +31,15 @@ MACHVAN/
 ├── machvan_be/     # Backend API (NestJS 10, TypeScript strict, TypeORM, PostgreSQL 17)
 ├── machvan_fe/     # Frontend Web App (Next.js 16 App Router, React 19, Tailwind CSS v4, TanStack Query v5)
 ├── machvan_ai/     # Dịch vụ AI / OCR / IDP (chưa triển khai mã nguồn)
-├── machvan_docs/   # Bộ tài liệu đặc tả nghiệp vụ & hướng dẫn kỹ thuật
+├── machvan_docs/   # Bộ tài liệu đặc tả nghiệp vụ và hướng dẫn trước refactor
+├── docs/           # Quy chuẩn kỹ thuật hiện hành (backend/frontend/config)
 └── README.md       # Tài liệu tổng quan dự án
 ```
 
 ### Trạng thái triển khai hiện tại
 
 - **`machvan_be/`**
-  - Đã cấu hình nền tảng: `AppError`, `HttpExceptionFilter`, `TypeOrmExceptionFilter`, `ValidationPipe`, `ApiResponse`, `@SwaggerDoc`, `BaseEntity` / `VersionedBaseEntity` (`row_version`).
+  - Đã cấu hình nền tảng: config chuyên biệt (env → config → module), ResponseInterceptor, Request ID, error response, pagination, Health Check; `AppError`, `HttpExceptionFilter`, `TypeOrmExceptionFilter`, `ValidationPipe`, `ApiResponse`, `@SwaggerDoc`, `BaseEntity` / `VersionedBaseEntity` (`row_version`).
   - Đã triển khai module `auth` (`POST /api/v1/auth/login`, `refresh` bằng HttpOnly cookie + rotation, `logout`, `AuthOriginGuard`, rate limit DB, global `JwtAuthGuard` + `@Public()`), `users` (`UsersService`), và module mẫu `products` (CRUD đầy đủ + optimistic locking + xóa mềm).
 - **`machvan_fe/`**
   - Đã setup kiến trúc Feature-based + `components/{ui,common,layout}`, `config/`, `constants/`, `hooks/`, `lib/`, `types/`.
@@ -57,10 +58,10 @@ Yêu cầu **Node.js >= 22** và **PostgreSQL 17**.
 ```bash
 cd machvan_be
 npm ci
-npm run setup:local          # Tạo .env mặc định (nếu chưa có)
+npm run setup:local          # Tạo .env mặc định (chỉ khi chưa có)
 docker compose up -d --wait  # Khởi động PostgreSQL local
 npm run migration:run        # Chạy migration tạo bảng
-npm run dev                  # Chạy API tại http://localhost:3000 (Swagger: /docs)
+npm run dev                  # Chạy API tại http://localhost:3000 (Swagger: /api/docs)
 ```
 
 Tạo tài khoản hoặc token test nhanh:
@@ -74,7 +75,7 @@ npm run --silent dev:token
 
 ```bash
 cd machvan_fe
-npm install
+npm ci
 npm run dev                  # Chạy Web App tại http://localhost:5173
 ```
 
@@ -97,7 +98,11 @@ npm run typecheck && npm test && npm run build
 
 ---
 
-## 4. Tài liệu tham chiếu (`machvan_docs/`)
+## 4. Tài liệu tham chiếu
+
+**[Bộ tài liệu kỹ thuật hiện hành — docs/README.md](docs/README.md)**. Đội phát triển dùng bộ quy chuẩn này khi viết module/feature mới; tài liệu Word hướng dẫn cũ trong machvan_docs được giữ để tham khảo. Ưu tiên quy chuẩn response, pagination và config tại docs khi khác nội dung trước refactor.
+
+### Đặc tả nghiệp vụ và tài liệu trước refactor
 
 | Tài liệu | Nội dung |
 |---|---|
@@ -106,4 +111,5 @@ npm run typecheck && npm test && npm run build
 | [Dac_ta_30_quy_trinh_nghiep_vu_BPMN.docx](machvan_docs/Dac_ta_30_quy_trinh_nghiep_vu_BPMN.docx) | Đặc tả 30 quy trình nghiệp vụ BPMN v2.0 & 18 quy trình con SP01–SP18 |
 | [Huong-dan-trien-khai-module-machvan_be.docx](machvan_docs/Huong-dan-trien-khai-module-machvan_be.docx) | Hướng dẫn triển khai lập trình module Backend (`machvan_be`) |
 | [huong-dan-trien-khai-feature-frontend.md](machvan_docs/huong-dan-trien-khai-feature-frontend.md) | Hướng dẫn triển khai lập trình feature Frontend (`machvan_fe`) |
-| [machvan_be/README.md](machvan_be/README.md) | Tài liệu kỹ thuật chi tiết riêng cho Backend |
+| [machvan_be/README.md](machvan_be/README.md) | Hướng dẫn Backend |
+| [machvan_fe/README.md](machvan_fe/README.md) | Hướng dẫn Frontend |

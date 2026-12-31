@@ -4,12 +4,13 @@ import { hash } from 'argon2';
 import { isUUID } from 'class-validator';
 import { randomBytes, randomUUID } from 'node:crypto';
 import source from '../src/infrastructure/database/data-source';
-import { jwtOptions } from '../src/config/env';
+import { jwtOptions } from '../src/config/jwt.config';
+import { appConfig } from '../src/config/app.config';
 import { AuthSession } from '../src/modules/auth/entities/auth-session.entity';
 import { User } from '../src/modules/users/entities/user.entity';
 
 async function main() {
-  if (process.env.NODE_ENV === 'production') throw new Error('Local development only');
+  if (appConfig().isProduction) throw new Error('Local development only');
   const ownerId = process.argv[2] ?? randomUUID();
   if (!isUUID(ownerId)) throw new Error('Expected a UUID as the owner ID');
 

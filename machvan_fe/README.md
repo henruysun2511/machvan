@@ -1,0 +1,32 @@
+# Mạch Văn Frontend
+
+Next.js 16 App Router, React 19, TypeScript, Tailwind v4, Axios, TanStack Query, Zustand, React Hook Form, Zod. Hiện có Auth và Products (feature mẫu).
+
+## Chạy local
+
+```sh
+npm ci
+npm run dev
+```
+
+Web app: http://localhost:5173. Tạo .env.local từ .env.example nếu cần đổi base URL, mặc định NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1. Env công khai chỉ đọc trong src/config/api.config.ts; apiClient sử dụng siteConfig. Không sử dụng secret backend ở frontend.
+
+## Kiểm tra
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+## Tài liệu
+
+- [Mục lục kỹ thuật](../docs/README.md)
+- [Frontend architecture](../docs/architecture/frontend-architecture.md)
+- [Feature development guide](../docs/guides/frontend-feature-guide.md)
+- [API contract](../docs/standards/api-convention.md)
+- [Configuration](../docs/standards/configuration-convention.md)
+- [Run local](../docs/guides/local-development-guide.md)
+- [Testing](../docs/guides/testing-guide.md)
+
+Feature đọc dữ liệu qua service → apiClient; Query hook quản lý cache; UI dùng pagination nested, error helper và component chung. Product hỗ trợ backend cũ/mới trong giai đoạn chuyển đổi. Đọc AGENTS.md và tài liệu Next.js của phiên bản đã cài trước khi viết code liên quan framework.

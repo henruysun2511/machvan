@@ -1,5 +1,9 @@
 import 'dotenv/config';
-import { authConfig } from './auth.config';
+
+/** Low-level environment access. Import these helpers only from config files. */
+export function readEnv(name: string, fallback: string): string {
+  return process.env[name] ?? fallback;
+}
 
 export function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -7,22 +11,8 @@ export function requiredEnv(name: string): string {
   return value;
 }
 
-export function jwtOptions() {
-  const secret = requiredEnv('JWT_SECRET');
-  if (Buffer.byteLength(secret) < 32) throw new Error('JWT_SECRET must be at least 32 bytes');
-  const issuer = requiredEnv('JWT_ISSUER');
-  const audience = requiredEnv('JWT_AUDIENCE');
-  return {
-    secret,
-    verifyOptions: { issuer, audience, algorithms: ['HS256' as const] },
-    signOptions: { issuer, audience, algorithm: 'HS256' as const, expiresIn: 3600 },
-  };
-}
-
-export function validateEnv(): void {
-  requiredEnv('DATABASE_URL');
-  jwtOptions();
-  authConfig();
-  const port = Number(process.env.PORT ?? 3000);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
+export function integerEnv(name: string, fallback: number, min: number, max: number): number {
+  const value = Number(readEnv(name, String(fallback)));
+  if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(`Invalid ${name}`);
+  return value;
 }

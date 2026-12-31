@@ -1,12 +1,12 @@
 import 'reflect-metadata';
-import 'dotenv/config';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { createApp } from '../../src/bootstrap';
-import { jwtOptions, requiredEnv } from '../../src/config/env';
+import { jwtOptions } from '../../src/config/jwt.config';
+import { testDatabaseConfig } from '../../src/config/test.config';
 import { databaseOptions } from '../../src/infrastructure/database/options';
 
 describe('Products HTTP API with PostgreSQL', () => {
@@ -26,7 +26,7 @@ describe('Products HTTP API with PostgreSQL', () => {
   const api = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    const url = new URL(requiredEnv('TEST_DATABASE_URL'));
+    const url = new URL(testDatabaseConfig().url);
     admin = await new DataSource({ type: 'postgres', url: url.href, installExtensions: false }).initialize();
     await admin.query(`CREATE SCHEMA "${schema}"`);
     url.searchParams.set('options', '-c search_path=' + schema);

@@ -2,7 +2,8 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { VersioningType } from '@nestjs/common';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware';
-import { validateEnv } from './config/env';
+import { validateEnv } from './config/validation.schema';
+import { appConfig } from './config/app.config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
@@ -25,7 +26,7 @@ export async function createApp() {
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new HttpExceptionFilter(), new TypeOrmExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
-  if (process.env.NODE_ENV !== 'production') {
+  if (appConfig().swaggerEnabled) {
     const config = new DocumentBuilder()
       .setTitle('Mạch Văn API')
       .setVersion('1')

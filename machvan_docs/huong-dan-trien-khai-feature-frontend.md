@@ -2,6 +2,8 @@
 
 Tài liệu hướng dẫn kiến trúc, quy ước đặt tên, quy trình Git và các bước xây dựng một feature hoàn chỉnh trong `machvan_fe` (Next.js App Router + TypeScript + TanStack Query + React Hook Form + Zod + Tailwind CSS).
 
+> Cập nhật sau refactor: [quy chuẩn hiện hành](../docs/README.md), [Frontend Feature Guide](../docs/guides/frontend-feature-guide.md) và [API Convention](../docs/standards/api-convention.md) là nguồn chuẩn khi có khác biệt. API base URL phải lấy từ config, không đọc env trong feature.
+
 ---
 
 ## Phần 1. Kiến trúc tổng thể và ranh giới các tầng
@@ -27,7 +29,7 @@ App Router (src/app/<route>/page.tsx)
 | **App Router (`src/app/`)** | Khai báo route, bọc `<AuthGuard>` / `<GuestOnly>` và `<AppShell>` | Feature View, Layout | Chứa logic fetch API, state form hay bảng |
 | **Components (`components/`)** | Hiển thị UI, xử lý tương tác form/dialog, nhận props hoặc gọi Query/Filter hook | `ui/`, `common/`, `queries/`, `hooks/`, `lib/format` | Gọi `apiClient` trực tiếp; viết lặp lại helper (`formatVnd`, debounce...) |
 | **Queries (`queries/`)** | Quản lý cache server state bằng TanStack Query, Key Factory, invalidation, toast lỗi | `services/`, `lib/api-error` | Chứa JSX; tự giữ state filter cục bộ |
-| **Services (`services/`)** | Gọi HTTP qua `apiClient`, gõ generic `ApiResponse<T>`, truyền `AbortSignal` | `apiClient`, `types/` | Hiển thị `toast`, truy cập router hoặc React hooks |
+| **Services (`services/`)** | Gọi HTTP qua `apiClient`, gõ generic `ApiSuccessPayload<T>`, truyền `AbortSignal` | `apiClient`, `types/` | Hiển thị `toast`, truy cập router hoặc React hooks |
 | **Schemas & Types** | Mô tả hợp đồng dữ liệu (`snake_case` khớp `machvan_be`) và validate form bằng Zod | `types/api.types.ts` | Gọi API hoặc chứa side-effect |
 
 ### Thành phần dùng chung có sẵn
@@ -43,7 +45,7 @@ App Router (src/app/<route>/page.tsx)
 | `src/lib/api-client.ts` | Axios instance (`withCredentials: true`), tự gắn Bearer token & single-flight refresh khi `401` |
 | `src/lib/api-error.ts` | `extractErrorMessage()`, `getApiErrorCode()`, `getApiErrorPayload()` |
 | `src/lib/format.ts` | `formatVnd()`, `formatDateTime()` |
-| `src/types/api.types.ts` | `ApiResponse<T>`, `PaginatedResponse<T>`, `PaginationParams`, `SortOrder` |
+| `src/types/api.types.ts` | `ApiResponse<T>`, `ApiSuccessPayload<T>`, `PaginatedResponse<T>`, `PaginationParams`, `SortOrder` |
 
 ---
 
@@ -132,11 +134,14 @@ src/features/products/
 import type { PaginatedResponse, PaginationParams, SortOrder } from '@/types/api.types';
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
+export type ProductSortBy = 'created_at' | 'updated_at' | 'name' | 'sku' | 'price_vnd' | 'stock';
 
 export interface Product {
   id: string;
   sku: string;
   name: string;
+  description: string | null;
+  category: string | null;
   price_vnd: string;
   stock: number;
   status: ProductStatus;
@@ -151,7 +156,12 @@ export type ProductListResponse = PaginatedResponse<Product>;
 export interface ProductQueryParams extends PaginationParams {
   q?: string;
   status?: ProductStatus;
-  sort_by?: string;
+  category?: string;
+  is_featured?: boolean;
+  in_stock?: boolean;
+  price_min?: string;
+  price_max?: string;
+  sort_by?: ProductSortBy;
   sort_order?: SortOrder;
 }
 ```
@@ -161,22 +171,23 @@ export interface ProductQueryParams extends PaginationParams {
 
 ### Bước 3. Xây dựng Service (`services/product.service.ts`)
 - **Bắt buộc khai báo hằng số prefix ở đầu file** (ví dụ `const PRODUCTS_BASE_URL = '/products';`).
-- Gõ kiểu trả về bằng `ApiResponse<T>`.
+- Gõ kiểu HTTP success bằng `ApiSuccessPayload<T>`.
 - Các hàm đọc (`list`, `getById`) phải nhận `signal?: AbortSignal` để TanStack Query tự hủy request cũ khi đổi filter/unmount.
 
 ```ts
 import { apiClient } from '@/lib/api-client';
-import type { ApiResponse } from '@/types/api.types';
+import { normalizePagination, type ApiSuccessPayload, type LegacyPaginatedResponse } from '@/types/api.types';
+import type { Product, ProductQueryParams, ProductListResponse } from '../types/product.types';
 
 const PRODUCTS_BASE_URL = '/products';
 
 export const productService = {
   async list(params: ProductQueryParams, signal?: AbortSignal): Promise<ProductListResponse> {
-    const res = await apiClient.get<ApiResponse<ProductListResponse>>(PRODUCTS_BASE_URL, {
+    const res = await apiClient.get<ApiSuccessPayload<ProductListResponse | LegacyPaginatedResponse<Product>>>(PRODUCTS_BASE_URL, {
       params,
       signal,
     });
-    return res.data.data;
+    return normalizePagination(res.data.data);
   },
 
   async remove(id: string, rowVersion: number): Promise<void> {
@@ -186,6 +197,8 @@ export const productService = {
   },
 };
 ```
+
+Danh sách trả về data.items và data.pagination; UI đọc metadata từ data.pagination. Module mới dùng nested pagination, Product sử dụng normalizePagination để hỗ trợ legacy.
 
 ### Bước 4. Xây dựng TanStack Query Hooks (`queries/use-products-query.ts`)
 - Luôn tạo **Query Key Factory** (`productsKeys`) phân cấp `all -> lists -> list(filters)` và `details -> detail(id)`.
@@ -245,7 +258,7 @@ export const productService = {
 |---|---|
 | 1 | Nhánh tạo từ `main` mới nhất, tên nhánh và commit đúng quy ước. |
 | 2 | Thư mục và toàn bộ file trong feature đặt tên theo `kebab-case`. |
-| 3 | Service khai báo hằng số `*_BASE_URL` ở đầu file, gõ `ApiResponse<T>` và truyền `AbortSignal` cho hàm đọc. |
+| 3 | Service khai báo hằng số `*_BASE_URL` ở đầu file, gõ `ApiSuccessPayload<T>` và truyền `AbortSignal` cho hàm đọc. |
 | 4 | Query có Key Factory, `keepPreviousData` cho phân trang và xử lý lỗi bằng `extractErrorMessage` / `getApiErrorCode`. |
 | 5 | Dùng `src/components/ui/`, `src/components/common/`, `src/hooks/use-debounce.ts`, `src/lib/format.ts`, `ROUTES`; không viết lặp trong feature. |
 | 6 | View được tách gọn (`*-filters`, `*-table`, `*-dialog`), không chứa logic `auth`/`logout`. |
