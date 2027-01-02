@@ -53,7 +53,7 @@ export function RolePermissionsDialog({ role, onClose }: RolePermissionsDialogPr
       dismissDisabled={mutation.isPending}
     >
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState variant="inline" />
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} message="Không thể tải danh mục quyền" />
       ) : (

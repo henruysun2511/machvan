@@ -46,7 +46,7 @@ export function UserRolesDialog({ user, onClose }: UserRolesDialogProps) {
       dismissDisabled={mutation.isPending}
     >
       {query.isPending ? (
-        <LoadingState />
+        <LoadingState variant="inline" />
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} message="Không thể tải vai trò" />
       ) : (

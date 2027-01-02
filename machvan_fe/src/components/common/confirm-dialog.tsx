@@ -3,6 +3,14 @@
 import type { ReactNode } from 'react';
 import { Button, Dialog } from '@/components/ui';
 
+type ConfirmTone = 'danger' | 'info' | 'success';
+
+const toneSymbols: Record<ConfirmTone, string> = {
+  danger: '!',
+  info: '→',
+  success: '✓',
+};
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -10,6 +18,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   isPending?: boolean;
+  tone?: ConfirmTone;
+  icon?: ReactNode;
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
 }
@@ -21,6 +31,8 @@ export function ConfirmDialog({
   confirmLabel = 'Xác nhận',
   cancelLabel = 'Hủy',
   isPending = false,
+  tone = 'danger',
+  icon,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -28,6 +40,8 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       title={title}
+      icon={icon ?? toneSymbols[tone]}
+      tone={tone === 'danger' ? 'danger' : 'primary'}
       onClose={onClose}
       maxWidthClass="max-w-md"
       dismissDisabled={isPending}
@@ -38,7 +52,11 @@ export function ConfirmDialog({
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           {cancelLabel}
         </Button>
-        <Button variant="danger" disabled={isPending} onClick={onConfirm}>
+        <Button
+          variant={tone === 'danger' ? 'danger' : 'primary'}
+          loading={isPending}
+          onClick={onConfirm}
+        >
           {isPending ? 'Đang xử lý...' : confirmLabel}
         </Button>
       </div>

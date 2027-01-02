@@ -1,9 +1,25 @@
 import { ROUTES } from '@/constants/routes';
 import { Permission } from '@/constants/permissions';
+
+export const navigationGroups = [
+  {
+    id: 'products',
+    href: ROUTES.CATALOG,
+    label: 'Sản phẩm',
+    icon: 'box',
+  },
+  {
+    id: 'system',
+    href: ROUTES.SYSTEM,
+    label: 'Hệ thống',
+    icon: 'settings',
+  },
+] as const;
+
 export const navigation = [
   {
     href: ROUTES.PRODUCTS,
-    label: 'Sản phẩm',
+    label: 'Danh sách sản phẩm',
     permission: Permission.PRODUCT_READ,
     group: 'products',
     description: 'Quản lý danh sách sản phẩm',
@@ -38,4 +54,6 @@ export const navigation = [
     tone: 'warm',
   },
 ] as const;
+
+export type NavigationGroup = (typeof navigationGroups)[number];
 export type NavigationItem = (typeof navigation)[number];

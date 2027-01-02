@@ -21,8 +21,13 @@ export function Providers({ children }: { children: ReactNode }) {
         theme="light"
         toastOptions={{
           classNames: {
-            toast: '!rounded-control !border-line !bg-ink !text-white',
-            description: '!text-white/90',
+            toast: '!rounded-control !border-line !bg-surface !text-ink !shadow-lg',
+            success: '!bg-success-soft !text-success !border-success/20',
+            error: '!bg-danger-soft !text-danger !border-danger/20',
+            warning: '!bg-warning-soft !text-warning !border-warning/20',
+            info: '!bg-folder-pale !text-primary-dark !border-primary/20',
+            description: '!text-current !opacity-85',
+            closeButton: '!bg-white !text-ink !border-line',
           },
         }}
       />

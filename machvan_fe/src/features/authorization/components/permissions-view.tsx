@@ -10,21 +10,23 @@ export function PermissionsView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Danh mục quyền"
-        description="Mã quyền của các chức năng đã được triển khai"
-      />
+      <PageHeader title="Danh mục quyền" />
       <AuthorizationFilters
         searchInput={filter.searchInput}
         onSearchChange={filter.setSearchInput}
       />
-      <section className="overflow-hidden rounded-xl border border-line bg-white">
+      <section className="space-y-2">
         {isLoading ? (
           <LoadingState message="Đang tải dữ liệu..." />
         ) : isError ? (
           <ErrorState onRetry={() => void refetch()} message="Không thể tải dữ liệu." />
         ) : !data?.items.length ? (
-          <EmptyState filtered={Boolean(filter.searchInput)} message="Không có kết quả." />
+          <EmptyState
+            filtered={Boolean(filter.searchInput)}
+            message="Không có kết quả."
+            actionLabel={filter.searchInput ? 'Xóa bộ lọc' : undefined}
+            onAction={filter.searchInput ? () => filter.setSearchInput('') : undefined}
+          />
         ) : (
           <PermissionTable items={data.items} />
         )}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đang tải | Mạch Văn</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%20role%3D%22img%22%20aria-label%3D%22Bi%E1%BB%83u%20t%C6%B0%E1%BB%A3ng%20M%E1%BA%A1ch%20V%C4%83n%22%3E%3Cpath%20d%3D%22M16%2066L60%2046l44%2020-44%2020z%22%20fill%3D%22%230d2f66%22/%3E%3Cpath%20d%3D%22M30%2045l24-9%2014%2036-24%209z%22%20fill%3D%22%238fb4ee%22%20stroke%3D%22%232163c6%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M45%2036l29-7%209%2039-29%207z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%232163c6%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cg%20transform%3D%22translate%2845%2036%29%20rotate%28-13.3%29%22%3E%3Cpath%20d%3D%22M5%2014V5l4.500%205L14%205v9%22%20fill%3D%22none%22%20stroke%3D%22%232163c6%22%20stroke-width%3D%222.800%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cpath%20d%3D%22M55%2055l18-4.300M57%2062l17-4M59%2069l11-2.600%22%20fill%3D%22none%22%20stroke%3D%22%232163c6%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20fill%3D%22%23f28c28%22%3E%3Crect%20x%3D%2284%22%20y%3D%2232%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222%22%20transform%3D%22rotate%28-12%2089%2037%29%22/%3E%3Crect%20x%3D%2296%22%20y%3D%2220%22%20width%3D%229%22%20height%3D%229%22%20rx%3D%222%22%20transform%3D%22rotate%2814%20100%2024%29%22/%3E%3Crect%20x%3D%2285%22%20y%3D%2211%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22104%22%20y%3D%226%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22100%22%20y%3D%2240%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.5%22/%3E%3C/g%3E%3Cpath%20d%3D%22M16%2066l44%2020v30L16%2096z%22%20fill%3D%22%2312438f%22/%3E%3Cpath%20d%3D%22M60%2086l44-20v30l-44%2020z%22%20fill%3D%22%232163c6%22/%3E%3Cpath%20d%3D%22M72%2090l20-9v10l-20%209z%22%20fill%3D%22%23ffffff%22/%3E%3Cpath%20d%3D%22M16%2066l44%2020%2044-20%22%20fill%3D%22none%22%20stroke%3D%22%23f28c28%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#eef4fd;color:#14233f;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+h1{margin:20px 0 0;font-size:clamp(20px,4vw,26px);font-weight:800}
+h2{margin:0;font-size:16px;font-weight:800}
+p{margin:8px 0 0;font-size:14px;line-height:1.7;color:#525a6b}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#12438f}
+.brand b{color:#b85f08}
+.full{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
+.full .brand{margin-bottom:24px}
+.loader{width:min(240px,60vw);height:auto;overflow:visible}
+.sheet{opacity:0;animation:drop 2.4s cubic-bezier(.45,0,.6,1) infinite}
+.sheet.b{animation-delay:.8s}.sheet.c{animation-delay:1.6s}
+@keyframes drop{0%{opacity:0;transform:translateY(-16px)}12%{opacity:1}55%{opacity:1}85%,100%{opacity:0;transform:translateY(54px)}}
+.px{animation:rise 1.6s ease-in-out infinite}.p2{animation-delay:.3s}.p3{animation-delay:.7s}
+@keyframes rise{0%,100%{opacity:.25;transform:translateY(4px)}50%{opacity:1;transform:translateY(-6px)}}
+.bar{height:8px;border-radius:99px;background:#d9e4f7;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:#2163c6}
+.indet{width:240px;max-width:70vw;margin-top:20px}
+.indet i{width:40%;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.wrap{max-width:920px;margin:0 auto;padding:40px 16px 110px;display:grid;gap:16px;align-content:start}
+.card{background:#fff;border-radius:18px;padding:20px;min-width:0}
+.sk{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#e4ebf7 25%,#f4f7fd 50%,#e4ebf7 75%);background-size:200% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats .card{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:36px 2fr 1fr 1fr;gap:16px;align-items:center;padding:14px 0;border-top:1px solid #edf1f8}
+.row .sq{height:36px;border-radius:10px}
+.job{display:grid;gap:8px;padding:16px 0;border-top:1px solid #edf1f8}
+.job div.t{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.job small{font-size:12px;color:#525a6b}
+.job.done .bar i{background:#f28c28}
+.inline{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:turn .8s linear infinite}
+.spin.lg{width:40px;height:40px;border-width:4px;color:#2163c6}
+@keyframes turn{to{transform:rotate(360deg)}}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;border:1.5px solid #c5d2ea;background:#fff;color:#12438f;font:700 14px 'Be Vietnam Pro',system-ui,sans-serif}
+.btn.primary{background:#12438f;border-color:#12438f;color:#fff}
+.dots{display:inline-flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:2px;background:#f28c28;animation:rise 1.2s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:36px 1fr 60px}.row .sk:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.sheet.a{opacity:1}}
+</style>
+</head>
+<body>
+<div class="full" role="status"><div class="brand"><svg width="44" height="44" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Biểu tượng Mạch Văn"><path d="M16 66L60 46l44 20-44 20z" fill="#0d2f66"/><path d="M30 45l24-9 14 36-24 9z" fill="#8fb4ee" stroke="#2163c6" stroke-width="2.5" stroke-linejoin="round"/><path d="M45 36l29-7 9 39-29 7z" fill="#ffffff" stroke="#2163c6" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(45 36) rotate(-13.3)"><path d="M5 14V5l4.500 5L14 5v9" fill="none" stroke="#2163c6" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M55 55l18-4.300M57 62l17-4M59 69l11-2.600" fill="none" stroke="#2163c6" stroke-width="2.5" stroke-linecap="round"/><g fill="#f28c28"><rect x="84" y="32" width="11" height="11" rx="2" transform="rotate(-12 89 37)"/><rect x="96" y="20" width="9" height="9" rx="2" transform="rotate(14 100 24)"/><rect x="85" y="11" width="7" height="7" rx="1.5"/><rect x="104" y="6" width="6" height="6" rx="1.5"/><rect x="100" y="40" width="6" height="6" rx="1.5"/></g><path d="M16 66l44 20v30L16 96z" fill="#12438f"/><path d="M60 86l44-20v30l-44 20z" fill="#2163c6"/><path d="M72 90l20-9v10l-20 9z" fill="#ffffff"/><path d="M16 66l44 20 44-20" fill="none" stroke="#f28c28" stroke-width="4" stroke-linejoin="round"/></svg><span>Mạch <b>Văn</b></span></div><svg class="loader" viewBox="0 -4 120 130" aria-hidden="true"><ellipse cx="60" cy="120" rx="46" ry="5" fill="#d3ddee"/><path d="M16 66L60 46l44 20-44 20z" fill="#0d2f66"/><g class="sheet a"><rect x="44" y="8" width="32" height="42" rx="3" fill="#ffffff" stroke="#2163c6" stroke-width="2.5"/><path d="M50 24v-9l4.500 5L59 15v9" fill="none" stroke="#2163c6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 30h20M50 37h20M50 43h12" stroke="#8fb4ee" stroke-width="2.5" stroke-linecap="round"/></g><g class="sheet b"><rect x="44" y="8" width="32" height="42" rx="3" fill="#ffffff" stroke="#2163c6" stroke-width="2.5"/><path d="M50 19h13" stroke="#2163c6" stroke-width="2.5" stroke-linecap="round"/><path d="M50 30h20M50 37h20M50 43h12" stroke="#8fb4ee" stroke-width="2.5" stroke-linecap="round"/></g><g class="sheet c"><rect x="44" y="8" width="32" height="42" rx="3" fill="#ffffff" stroke="#2163c6" stroke-width="2.5"/><path d="M50 19h13" stroke="#2163c6" stroke-width="2.5" stroke-linecap="round"/><path d="M50 30h20M50 37h20M50 43h12" stroke="#8fb4ee" stroke-width="2.5" stroke-linecap="round"/></g><path d="M16 66l44 20v30L16 96z" fill="#12438f"/><path d="M60 86l44-20v30l-44 20z" fill="#2163c6"/><path d="M72 90l20-9v10l-20 9z" fill="#ffffff"/><path d="M16 66l44 20 44-20" fill="none" stroke="#f28c28" stroke-width="4" stroke-linejoin="round"/><g fill="#f28c28"><rect class="px p1" x="90" y="44" width="9" height="9" rx="2"/><rect class="px p2" x="101" y="36" width="6" height="6" rx="1.5"/><rect class="px p3" x="16" y="42" width="7" height="7" rx="1.5"/></g></svg><h1>Đang mở kho tài liệu</h1><p>Vui lòng chờ trong giây lát.</p><div class="bar indet"><i></i></div></div>
+</body>
+</html>

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Checkbox, Button, Dialog, FormField, Input, Select, Textarea } from '@/components/ui';
+import { Checkbox, Button, Dialog, DropdownSelect, FormField, Input, Textarea } from '@/components/ui';
 import { applyFormApiError } from '@/lib/form-error';
 import { getApiErrorCode } from '@/lib/api-error';
 import { productFormSchema, type ProductFormValues } from '../schemas/product.schema';
@@ -37,6 +37,8 @@ export function ProductFormDialog({ open, product, onClose }: ProductFormDialogP
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     setError,
     formState: { errors },
   } = useForm<ProductFormValues>({
@@ -139,11 +141,18 @@ export function ProductFormDialog({ open, product, onClose }: ProductFormDialogP
           </FormField>
 
           <FormField label="Trạng thái">
-            <Select {...register('status')}>
-              <option value="draft">Nháp</option>
-              <option value="active">Đang bán</option>
-              <option value="archived">Lưu trữ</option>
-            </Select>
+            <DropdownSelect
+              ariaLabel="Trạng thái"
+              value={watch('status')}
+              options={[
+                { value: 'draft', label: 'Nháp' },
+                { value: 'active', label: 'Đang bán' },
+                { value: 'archived', label: 'Lưu trữ' },
+              ]}
+              onChange={(val) =>
+                setValue('status', val as ProductFormValues['status'], { shouldDirty: true })
+              }
+            />
           </FormField>
         </div>
 

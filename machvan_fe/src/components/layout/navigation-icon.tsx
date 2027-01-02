@@ -1,11 +1,20 @@
-import { Box, KeyRound, ShieldCheck, Users } from 'lucide-react';
-import type { NavigationItem } from '@/config/navigation';
-const icons = { box: Box, key: KeyRound, shield: ShieldCheck, users: Users };
+import { Box, Home, KeyRound, Settings, ShieldCheck, Users } from 'lucide-react';
+import type { NavigationGroup, NavigationItem } from '@/config/navigation';
+
+const icons = {
+  box: Box,
+  home: Home,
+  key: KeyRound,
+  settings: Settings,
+  shield: ShieldCheck,
+  users: Users,
+};
+
 export function NavigationIcon({
   icon,
   className,
 }: {
-  icon: NavigationItem['icon'];
+  icon: NavigationItem['icon'] | NavigationGroup['icon'] | 'home';
   className?: string;
 }) {
   const Icon = icons[icon];

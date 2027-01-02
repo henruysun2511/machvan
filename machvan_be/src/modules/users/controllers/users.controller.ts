@@ -1,21 +1,22 @@
-import { UuidParamPipe } from '../../../common/pipes/uuid-param.pipe';
 import { Body, Controller, Get, Header, Param, Put, Query } from '@nestjs/common';
-import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { AssignRolesDto } from '../dto/request/assign-roles.dto';
-import { RbacUserDto } from '../dto/response/authorization-user-response.dto';
-import { UsersPageDto } from '../dto/response/authorization-user-list.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { Permission } from '../../../common/authorization/authorization';
 import { RequirePermissions } from '../../../common/decorators/authorization.decorator';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { ResponseMessage } from '../../../common/decorators/response-message.decorator';
+import { UuidParamPipe } from '../../../common/pipes/uuid-param.pipe';
 import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
-import { RoleQueryDto } from '../dto/request/role-query.dto';
-import { AuthorizationService } from '../services/authorization.service';
+import { AssignRolesDto } from '../../authorization/dto/request/assign-roles.dto';
+import { RoleQueryDto } from '../../authorization/dto/request/role-query.dto';
+import { UsersPageDto } from '../../authorization/dto/response/authorization-user-list.dto';
+import { RbacUserDto } from '../../authorization/dto/response/authorization-user-response.dto';
+import { UsersService } from '../services/users.service';
 
-@ApiTags('Authorization')
+@ApiTags('Users')
 @Controller('users')
-export class AuthorizationUsersController {
-  constructor(private readonly authorization: AuthorizationService) {}
+export class UsersController {
+  constructor(private readonly users: UsersService) {}
+
   @Get()
   @Header('Cache-Control', 'no-store')
   @RequirePermissions(Permission.USER_READ)
@@ -26,9 +27,10 @@ export class AuthorizationUsersController {
     bearerAuth: true,
     errors: [400, 401, 403],
   })
-  users(@Query() q: RoleQueryDto) {
-    return this.authorization.users(q);
+  list(@Query() q: RoleQueryDto) {
+    return this.users.list(q);
   }
+
   @Put(':id/roles')
   @RequirePermissions(Permission.USER_ASSIGN_ROLES)
   @ResponseMessage('Cập nhật vai trò tài khoản thành công')
@@ -44,6 +46,6 @@ export class AuthorizationUsersController {
     @Param('id', new UuidParamPipe()) id: string,
     @Body() dto: AssignRolesDto,
   ) {
-    return this.authorization.assignRoles(actor, id, dto);
+    return this.users.assignRoles(actor, id, dto);
   }
 }

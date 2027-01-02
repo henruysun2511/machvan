@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
         <label
           key={option.value}
           className={cn(
-            'relative cursor-pointer rounded-lg px-3 py-2 text-xs font-bold text-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary',
+            'relative cursor-pointer rounded-lg px-3 py-2 text-xs font-bold text-muted has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
             value === option.value && 'bg-white text-primary-dark shadow-sm',
             option.disabled && 'cursor-not-allowed opacity-50',
           )}

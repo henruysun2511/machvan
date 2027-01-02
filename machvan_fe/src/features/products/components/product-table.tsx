@@ -9,6 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
 } from '@/components/ui';
 import { formatVnd } from '@/lib/format';
 import type { Product } from '../types/product.types';
@@ -59,33 +60,39 @@ export function ProductTable({ items, canWrite, onView, onEdit, onDelete }: Prod
             </TableCell>
             <TableCell className="text-right">
               <div className="inline-flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onView(item.id)}
-                  title="Xem chi tiết"
-                >
-                  <Eye className="h-4 w-4" />
-                </Button>
+                <Tooltip content="Xem chi tiết" align="right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onView(item.id)}
+                    aria-label="Xem chi tiết"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                </Tooltip>
                 {canWrite && (
                   <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEdit(item)}
-                      title="Chỉnh sửa"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDelete(item)}
-                      title="Xóa"
-                      className="hover:bg-danger-soft hover:text-danger"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <Tooltip content="Chỉnh sửa" align="right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEdit(item)}
+                        aria-label="Chỉnh sửa"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </Tooltip>
+                    <Tooltip content="Xóa" align="right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDelete(item)}
+                        aria-label="Xóa"
+                        className="hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </Tooltip>
                   </>
                 )}
               </div>

@@ -60,6 +60,7 @@ export class RolesController {
   create(@CurrentUser('id') actor: string, @Body() dto: CreateRoleDto) {
     return this.authorization.create(actor, dto);
   }
+
   @Patch(':id')
   @RequirePermissions(Permission.ROLE_WRITE)
   @ResponseMessage('Cập nhật vai trò thành công')
@@ -77,6 +78,7 @@ export class RolesController {
   ) {
     return this.authorization.update(actor, id, dto);
   }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermissions(Permission.ROLE_DELETE)
@@ -94,6 +96,7 @@ export class RolesController {
   ) {
     return this.authorization.remove(actor, id, dto.version);
   }
+
   @Put(':id/permissions')
   @RequirePermissions(Permission.ROLE_ASSIGN_PERMISSIONS)
   @ResponseMessage('Cập nhật quyền thành công')

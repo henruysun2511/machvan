@@ -7,7 +7,7 @@ interface AuthorizationFiltersProps {
 }
 export function AuthorizationFilters({ searchInput, onSearchChange }: AuthorizationFiltersProps) {
   return (
-    <section className="rounded-xl border border-line bg-white p-4">
+    <section role="search" aria-label="Bộ lọc">
       <div className="relative max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
         <Input

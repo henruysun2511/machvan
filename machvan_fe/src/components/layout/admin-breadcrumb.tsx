@@ -1,35 +1,48 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
-import type { NavigationItem } from '@/config/navigation';
+import { navigationGroups, type NavigationItem } from '@/config/navigation';
 import { ROUTES } from '@/constants/routes';
-export function AdminBreadcrumb({ items }: { items: readonly NavigationItem[] }) {
+import { useAuthorizedNavigation } from '@/features/authorization';
+
+export function AdminBreadcrumb({ items }: { items?: readonly NavigationItem[] }) {
   const path = usePathname();
-  const item = items.find((entry) => entry.href === path);
+  const authorizedItems = useAuthorizedNavigation();
+  const navItems = items ?? authorizedItems;
+  const item = navItems.find((entry) => entry.href === path);
+  const group =
+    navigationGroups.find((entry) => entry.href === path) ??
+    (item ? navigationGroups.find((entry) => entry.id === item.group) : undefined);
+
   return (
     <nav
       aria-label="Đường dẫn"
-      className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"
+      className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-muted"
     >
-      <Link href={ROUTES.ADMIN} className="hover:text-primary-dark">
-        Quản trị
-      </Link>
-      {(item?.group === 'system' || path === ROUTES.SYSTEM) && (
+      {path === ROUTES.ADMIN ? (
+        <span aria-current="page">Trang chủ</span>
+      ) : (
+        <Link href={ROUTES.ADMIN} className="text-primary-dark hover:underline">
+          Trang chủ
+        </Link>
+      )}
+
+      {group && (
         <>
-          <ChevronRight className="size-3" aria-hidden="true" />
-          {path === ROUTES.SYSTEM ? (
-            <span aria-current="page">Hệ thống</span>
+          <span aria-hidden="true">/</span>
+          {path === group.href ? (
+            <span aria-current="page">{group.label}</span>
           ) : (
-            <Link href={ROUTES.SYSTEM} className="hover:text-primary-dark">
-              Hệ thống
+            <Link href={group.href} className="text-primary-dark hover:underline">
+              {group.label}
             </Link>
           )}
         </>
       )}
+
       {item && (
         <>
-          <ChevronRight className="size-3" aria-hidden="true" />
+          <span aria-hidden="true">/</span>
           <span aria-current="page">{item.label}</span>
         </>
       )}

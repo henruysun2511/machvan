@@ -1,81 +1,91 @@
 'use client';
-import { EmptyState, ErrorState, LoadingState, PageHeader, Pagination } from '@/components/common';
-import { useAuthorizationFilter } from '../hooks/use-authorization-filter';
-import { AuthorizationFilters } from './authorization-filters';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui';
 import { Permission } from '@/constants/permissions';
 import { usePermission } from '../hooks/use-permission';
+import { useAllPermissionsQuery } from '../queries/use-permissions-query';
+import { useAllRolesQuery } from '../queries/use-roles-query';
 import type { Role } from '../types/authorization.types';
-import { useRolesQuery } from '../queries/use-roles-query';
-import { RoleTable } from './role-table';
-import { RoleFormDialog } from './role-form-dialog';
 import { RoleDeleteDialog } from './role-delete-dialog';
-import { RolePermissionsDialog } from './role-permissions-dialog';
+import { RoleDetailPanel } from './role-detail-panel';
+import { RoleFormDialog } from './role-form-dialog';
+import { RoleListPanel } from './role-list-panel';
+
 export function RolesView() {
-  const filter = useAuthorizationFilter();
-  const { data, isLoading, isFetching, isError, refetch } = useRolesQuery(filter.params);
   const canWrite = usePermission(Permission.ROLE_WRITE);
   const canDelete = usePermission(Permission.ROLE_DELETE);
+  const canReadPermissions = usePermission(Permission.PERMISSION_READ);
   const canAssign = usePermission(Permission.ROLE_ASSIGN_PERMISSIONS, Permission.PERMISSION_READ);
-  const [edit, setEdit] = useState<Role | null | undefined>(undefined);
-  const [matrix, setMatrix] = useState<Role | null>(null);
+
+  const rolesQuery = useAllRolesQuery();
+  const permissionsQuery = useAllPermissionsQuery(canReadPermissions);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [formRole, setFormRole] = useState<Role | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<Role | null>(null);
+
+  const roles = rolesQuery.data ?? [];
+  const selectedRole = roles.find((r) => r.id === selectedId) ?? roles[0] ?? null;
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Quản lý vai trò"
-        description="Quản lý vai trò và tập quyền từ cơ sở dữ liệu"
         actions={
           canWrite ? (
-            <Button onClick={() => setEdit(null)}>
-              <Plus className="h-4 w-4" />
-              Tạo vai trò
+            <Button onClick={() => setFormRole(null)}>
+              <Plus className="size-4" aria-hidden="true" />
+              Thêm vai trò
             </Button>
           ) : undefined
         }
       />
-      <AuthorizationFilters
-        searchInput={filter.searchInput}
-        onSearchChange={filter.setSearchInput}
-      />
-      <section className="overflow-hidden rounded-xl border border-line bg-white">
-        {isLoading ? (
-          <LoadingState message="Đang tải dữ liệu..." />
-        ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} message="Không thể tải dữ liệu." />
-        ) : !data?.items.length ? (
-          <EmptyState filtered={Boolean(filter.searchInput)} message="Không có kết quả." />
-        ) : (
-          <RoleTable
-            items={data.items}
+
+      {rolesQuery.isLoading ? (
+        <LoadingState message="Đang tải danh sách vai trò..." />
+      ) : rolesQuery.isError ? (
+        <ErrorState
+          onRetry={() => void rolesQuery.refetch()}
+          message="Không thể tải danh sách vai trò."
+        />
+      ) : !selectedRole ? (
+        <EmptyState
+          message="Chưa có vai trò nào trong hệ thống."
+          actionLabel={canWrite ? 'Thêm vai trò' : undefined}
+          onAction={canWrite ? () => setFormRole(null) : undefined}
+        />
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
+          <RoleListPanel
+            roles={roles}
+            selectedId={selectedRole.id}
+            totalPermissions={permissionsQuery.data?.length}
+            search={search}
+            onSearchChange={setSearch}
+            onSelect={setSelectedId}
+          />
+          <RoleDetailPanel
+            key={`${selectedRole.id}:${selectedRole.version}`}
+            role={selectedRole}
+            catalog={permissionsQuery.data ?? []}
+            permissionsLoading={permissionsQuery.isPending}
+            permissionsError={permissionsQuery.isError}
+            onRetryPermissions={() => void permissionsQuery.refetch()}
             canWrite={canWrite}
+            canReadPermissions={canReadPermissions}
             canAssign={canAssign}
             canDelete={canDelete}
-            onEdit={setEdit}
-            onAssign={setMatrix}
+            onEdit={setFormRole}
             onDelete={setDeleting}
           />
-        )}
-        {data && (
-          <Pagination
-            page={data.pagination.page}
-            totalPages={data.pagination.total_pages}
-            total={data.pagination.total}
-            hasPrevious={data.pagination.has_previous}
-            hasNext={data.pagination.has_next}
-            isFetching={isFetching}
-            itemLabel="vai trò"
-            onPageChange={filter.setPage}
-          />
-        )}
-      </section>
-      {canWrite && edit !== undefined && (
-        <RoleFormDialog role={edit} onClose={() => setEdit(undefined)} />
+        </div>
       )}
-      {canAssign && matrix && (
-        <RolePermissionsDialog role={matrix} onClose={() => setMatrix(null)} />
+
+      {canWrite && formRole !== undefined && (
+        <RoleFormDialog role={formRole} onClose={() => setFormRole(undefined)} />
       )}
       <RoleDeleteDialog role={canDelete ? deleting : null} onClose={() => setDeleting(null)} />
     </div>

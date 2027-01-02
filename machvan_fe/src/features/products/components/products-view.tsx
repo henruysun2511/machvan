@@ -39,7 +39,6 @@ export function ProductsView() {
     <div className="space-y-6">
       <PageHeader
         title="Quản lý sản phẩm"
-        description="Danh sách sản phẩm thuộc tài khoản hiện tại"
         actions={
           canWrite ? (
             <Button onClick={openCreate}>
@@ -59,15 +58,33 @@ export function ProductsView() {
         onSortByChange={filter.setSortBy}
       />
 
-      <section className="overflow-hidden rounded-xl border border-line bg-white">
+      <section className="space-y-2">
         {isLoading ? (
           <LoadingState message="Đang tải danh sách sản phẩm..." />
         ) : isError ? (
           <ErrorState onRetry={() => void refetch()} message="Không thể tải danh sách sản phẩm." />
         ) : !data?.items.length ? (
           <EmptyState
-            filtered={Boolean(filter.searchInput)}
-            message="Chưa có sản phẩm nào phù hợp."
+            filtered={Boolean(filter.searchInput || filter.status || filter.inStock !== 'all')}
+            message={
+              filter.searchInput || filter.status || filter.inStock !== 'all'
+                ? 'Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.'
+                : 'Chưa có sản phẩm nào. Tạo sản phẩm đầu tiên để bắt đầu.'
+            }
+            actionLabel={
+              filter.searchInput || filter.status || filter.inStock !== 'all'
+                ? 'Xóa bộ lọc'
+                : canWrite
+                  ? 'Thêm sản phẩm'
+                  : undefined
+            }
+            onAction={
+              filter.searchInput || filter.status || filter.inStock !== 'all'
+                ? filter.resetFilters
+                : canWrite
+                  ? openCreate
+                  : undefined
+            }
           />
         ) : (
           <ProductTable

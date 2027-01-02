@@ -1,16 +1,15 @@
 'use client';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { PageHeader } from '@/components/common';
+import { AdminSubmenu } from '@/components/layout/admin-submenu';
 import { ForbiddenView, useAuthorizedNavigation } from '@/features/authorization';
+
 export default function AdminPage() {
-  const router = useRouter();
-  const first = useAuthorizedNavigation()[0]?.href;
-  useEffect(() => {
-    if (first) router.replace(first);
-  }, [first, router]);
-  return first ? (
-    <p className="text-sm text-muted">Đang chuyển hướng...</p>
-  ) : (
-    <ForbiddenView link={false} />
+  const items = useAuthorizedNavigation();
+  if (!items.length) return <ForbiddenView link={false} />;
+  return (
+    <section className="space-y-6">
+      <PageHeader title="Tổng quan" />
+      <AdminSubmenu items={items} />
+    </section>
   );
 }

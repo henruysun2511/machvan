@@ -1,8 +1,24 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import { Input, Select } from '@/components/ui';
+import { DropdownSelect, Input } from '@/components/ui';
 import type { ProductSortBy, ProductStatus } from '../types/product.types';
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'Tất cả trạng thái' },
+  { value: 'draft', label: 'Nháp' },
+  { value: 'active', label: 'Đang bán' },
+  { value: 'archived', label: 'Lưu trữ' },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: 'created_at', label: 'Mới nhất' },
+  { value: 'updated_at', label: 'Cập nhật gần đây' },
+  { value: 'name', label: 'Tên (A–Z)' },
+  { value: 'sku', label: 'SKU' },
+  { value: 'price_vnd', label: 'Giá (VND)' },
+  { value: 'stock', label: 'Tồn kho' },
+] as const;
 
 interface ProductFiltersProps {
   searchInput: string;
@@ -22,7 +38,7 @@ export function ProductFilters({
   onSortByChange,
 }: ProductFiltersProps) {
   return (
-    <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-4">
+    <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-4" role="search" aria-label="Bộ lọc">
       <div className="relative sm:col-span-2">
         <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
         <Input
@@ -34,29 +50,19 @@ export function ProductFilters({
         />
       </div>
 
-      <Select
-        aria-label="Trạng thái sản phẩm"
+      <DropdownSelect
+        ariaLabel="Trạng thái sản phẩm"
         value={status}
-        onChange={(e) => onStatusChange(e.target.value as ProductStatus | '')}
-      >
-        <option value="">Tất cả trạng thái</option>
-        <option value="draft">Nháp</option>
-        <option value="active">Đang bán</option>
-        <option value="archived">Lưu trữ</option>
-      </Select>
+        options={STATUS_OPTIONS}
+        onChange={(val) => onStatusChange(val as ProductStatus | '')}
+      />
 
-      <Select
-        aria-label="Sắp xếp sản phẩm"
+      <DropdownSelect
+        ariaLabel="Sắp xếp sản phẩm"
         value={sortBy}
-        onChange={(e) => onSortByChange(e.target.value as ProductSortBy)}
-      >
-        <option value="created_at">Mới nhất</option>
-        <option value="updated_at">Cập nhật gần đây</option>
-        <option value="name">Tên (A–Z)</option>
-        <option value="sku">SKU</option>
-        <option value="price_vnd">Giá (VND)</option>
-        <option value="stock">Tồn kho</option>
-      </Select>
+        options={SORT_OPTIONS}
+        onChange={(val) => onSortByChange(val as ProductSortBy)}
+      />
     </section>
   );
 }

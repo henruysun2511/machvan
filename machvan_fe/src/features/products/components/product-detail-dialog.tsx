@@ -17,7 +17,7 @@ export function ProductDetailDialog({ productId, onClose }: ProductDetailDialogP
   return (
     <Dialog open={Boolean(productId)} title="Chi tiết sản phẩm" onClose={onClose}>
       {isLoading ? (
-        <LoadingState message="Đang tải thông tin sản phẩm..." />
+        <LoadingState variant="inline" message="Đang tải thông tin sản phẩm..." />
       ) : isError || !data ? (
         <ErrorState onRetry={() => void refetch()} message="Không thể tải thông tin sản phẩm." />
       ) : (

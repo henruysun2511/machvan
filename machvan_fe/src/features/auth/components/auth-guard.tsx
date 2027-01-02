@@ -31,9 +31,11 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (status !== 'authenticated') {
     return (
-      <div className="mx-auto mt-20 max-w-lg">
-        <LoadingState message="Đang kiểm tra phiên đăng nhập..." />
-      </div>
+      <LoadingState
+        variant="page"
+        message="Đang kiểm tra phiên đăng nhập"
+        description="Hệ thống đang xác thực tài khoản và chuẩn bị không gian làm việc của bạn…"
+      />
     );
   }
 

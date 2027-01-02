@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useAuthorizedNavigation } from '@/features/authorization';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -9,12 +9,12 @@ import { logoutSession, useAuthStore } from '@/features/auth';
 
 import { AdminHeader } from './admin-header';
 import { AdminSidebar } from './admin-sidebar';
-import { AdminBreadcrumb } from './admin-breadcrumb';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const authorizedNavigation = useAuthorizedNavigation();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -33,12 +33,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AdminHeader
           items={authorizedNavigation}
           email={user?.email}
-          onLogout={() => void handleLogout()}
+          roleName={user?.roles?.map((r) => r.name).join(', ')}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
         />
         <div className="mv-shell-body">
-          <AdminSidebar items={authorizedNavigation} />
+          <AdminSidebar
+            items={authorizedNavigation}
+            collapsed={sidebarCollapsed}
+            onLogout={() => void handleLogout()}
+          />
           <main className="mv-main">
-            <AdminBreadcrumb items={authorizedNavigation} />
             {children}
           </main>
         </div>

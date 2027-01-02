@@ -7,7 +7,7 @@ export default function SystemPage() {
   if (!items.length) return <ForbiddenView />;
   return (
     <section className="space-y-6">
-      <PageHeader title="Hệ thống" description="Người dùng, vai trò và phân quyền" />
+      <PageHeader title="Hệ thống" />
       <AdminSubmenu items={items} />
     </section>
   );

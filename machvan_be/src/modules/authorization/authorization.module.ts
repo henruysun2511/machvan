@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RolesController } from './controllers/roles.controller';
 import { PermissionsController } from './controllers/permissions.controller';
-import { AuthorizationUsersController } from './controllers/authorization-users.controller';
 import { AuthorizationProfileService } from './services/authorization-profile.service';
 import { AuthorizationRepository } from './repositories/authorization.repository';
 import { AuthorizationAdminRepository } from './repositories/authorization-admin.repository';
@@ -15,7 +14,7 @@ import { UserRole } from './entities/user-role.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Role, PermissionEntity, RolePermission, UserRole])],
-  controllers: [RolesController, PermissionsController, AuthorizationUsersController],
+  controllers: [RolesController, PermissionsController],
   providers: [
     AuthorizationProfileService,
     AuthorizationRepository,
@@ -23,6 +22,6 @@ import { UserRole } from './entities/user-role.entity';
     AuthorizationService,
     AuthorizationMapper,
   ],
-  exports: [AuthorizationProfileService],
+  exports: [AuthorizationProfileService, AuthorizationService],
 })
 export class AuthorizationModule {}
